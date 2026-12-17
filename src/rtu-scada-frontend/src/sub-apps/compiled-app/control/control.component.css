@@ -1,0 +1,32 @@
+h1 {
+  margin: 0 0 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block-end: 20px;
+  align-items: flex-end;
+}
+
+.filters paper-textfield {
+  min-inline-size: 180px;
+  flex: 1 1 180px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alert-item {
+  inline-size: 100%;
+}
+
+.alert-item compiled-control-crash,
+.alert-item compiled-control-warning {
+  display: block;
+  inline-size: 100%;
+}

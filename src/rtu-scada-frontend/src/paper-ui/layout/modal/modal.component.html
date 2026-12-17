@@ -11,14 +11,14 @@
     </div>
     @if (showActions()) {
       <div class="modal_actions">
-        @for (action_title of otherActionLabels(); track $index) {
-          <button class="modal_action" (click)="onOtherActions.emit(action_title)">
-            {{ action_title }}
-          </button>
-        }
         @if (secondaryActionLabel()) {
           <button class="modal_action" (click)="onSecondaryAction.emit()">
             {{ secondaryActionLabel() }}
+          </button>
+        }
+        @for (action_title of otherActionLabels(); track $index) {
+          <button class="modal_action" (click)="onOtherActions.emit(action_title)">
+            {{ action_title }}
           </button>
         }
         <button

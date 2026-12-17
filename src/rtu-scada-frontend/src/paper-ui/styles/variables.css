@@ -4,27 +4,29 @@
     --substrate: #F7F7F7;
     --text-color: rgba(64, 64, 64);
     --subtext-color: rgb(105, 105, 105);
+    --theme-color-other-theme: #2e2e2e;
     --text-color-other-theme: #f0f0f0;
-    --button-color: rgb(212, 243, 255);
+    --button-color: rgb(211, 211, 211);
     --hover-button-color: rgba(71, 229, 250, 0.8);
     --even-color: rgba(255, 255, 255, 0.47);
     --dropdown-color: rgba(164, 177, 198, 0.5);
     --dropdown-color-hover: rgba(255, 255, 255, 0.8);
-    --border-color: #FFF;
+    --border-color: rgb(185, 185, 185);
     --placeholder: rgb(175, 175, 175);
     --theme: #ffffff;
     --project-bar-color: #f7f7f7;
-    --modal-color: rgba(255, 255, 255, 0.37);
+    --modal-color: rgba(255, 255, 255, 0.80);
+    --modal-color-other-theme: rgba(0, 0, 0, 0.37);
     --divider-color: #e0e0e0;
-    --primary-color: rgba(63, 136, 201, 1);
+    --primary-color: rgb(39, 111, 173);
     --disabled-checkbox: #BFC6D2;
     --box-shadow-color: rgba(250, 250, 250, 0.71);
 
-    --menu-background: linear-gradient(to bottom, #cee0fb 0%, #88acda 100%);
+    --menu-background: var(--divider-color);
 
-    --glassed-color: rgba(247, 247, 247, 0.7);
-    --sub-glassed-color: rgba(239,239,239, 0.7);
-    --glass: linear-gradient(to bottom, var(--glassed-color) 0%, var(--sub-glassed-color) 100%);
+    --glassed-color: rgb(252, 252, 252);
+    --sub-glassed-color: rgb(248, 248, 248);
+    --glass: var(--glassed-color);
     --textfield-color: var(--glass);
 
     --fade-cubic-bezier: cubic-bezier(0.05, 0.96, 0.36, 0.99);
@@ -40,30 +42,32 @@
 
 .night-theme {
     --theme-color: #2e2e2e;
+    --theme-color-other-theme: #FFF;
     --project-bar-color: #1a1a1a;
     --text-color: #f7f7f7;
     --subtext-color: #b3b3b3;
     --substrate: #2e2e2e;
     --box-shadow-color: rgba(255, 255, 255, 0.08);
-    --glassed-color: rgba(37, 37, 37, 0.7);
-    --sub-glassed-color: rgba(38, 38, 38, 0.7);
+    --glassed-color: rgba(37, 37, 37, 1);
+    --sub-glassed-color: rgba(38, 38, 38, 1);
     --glass: linear-gradient(to bottom, var(--glassed-color) 0%, var(--sub-glassed-color) 100%);
     --textfield-color: var(--glass);
-    --modal-color: rgba(105, 105, 105, 0.13);
+    --modal-color: rgba(50, 50, 50, 0.84);
+    --modal-color-other-theme: rgba(255, 255, 255, 0.8);
     --divider-color: #3e3e3e;
     --primary-color: #47a9ff;
     --even-color: rgba(90, 90, 90, 0.425);
     --dropdown-color: rgba(49, 59, 74, 0.5);
     --dropdown-color-hover: rgba(105, 115, 130, 0.8);
-    --menu-background: linear-gradient(to bottom, #2e496f 0%, #0e2a4f 100%);
+    --menu-background: var(--divider-color);
 }
 
 .non-transparent:not(.night-theme) {
-    --modal-color: rgba(255, 255, 255, 1);
-    --even-color: rgb(242, 242, 242);
-    --dropdown-color: rgb(248, 248, 248);
+    --box-shadow-color: rgba(255, 255, 255, 1);
+    --modal-color: rgb(247, 247, 247);
+    --even-color: rgb(245, 245, 245);
+    --dropdown-color: rgb(245, 248, 255);
     --dropdown-color-hover: rgba(255, 255, 255, 1);
-    --box-shadow-color: rgba(239, 239, 239, 0.71);
 }
 
 .non-transparent {

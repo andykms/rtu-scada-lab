@@ -1,10 +1,10 @@
-import { IBaseDataType } from "../data-types/base-data-type.type";
+import { EDataTypes, IBaseDataType } from "../data-types/base-data-type.type";
 
-export interface IInputWorker<T extends IBaseDataType<any, any>> {
+export interface IInputWorker<T extends EDataTypes> {
     input: (packageData: IInputWorkerData<T>) => void;
 }
 
-export interface IInputWorkerData<T extends IBaseDataType<any, any>> {
-    data: T;
+export interface IInputWorkerData<T extends EDataTypes> {
+    data: IBaseDataType<T, unknown>;
     initiatorId: number;
 }

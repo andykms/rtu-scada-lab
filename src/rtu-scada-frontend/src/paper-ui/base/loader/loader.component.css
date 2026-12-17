@@ -1,0 +1,57 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  --paper-loader-size: 22px;
+  --paper-loader-stroke: 2.5px;
+  --paper-loader-color: var(--primary-color);
+  inline-size: var(--paper-loader-size);
+  block-size: var(--paper-loader-size);
+}
+
+:host.paper-loader_s {
+  --paper-loader-size: 16px;
+  --paper-loader-stroke: 2px;
+}
+
+:host.paper-loader_m {
+  --paper-loader-size: 22px;
+  --paper-loader-stroke: 2.5px;
+}
+
+:host.paper-loader_l {
+  --paper-loader-size: 32px;
+  --paper-loader-stroke: 3px;
+}
+
+:host.paper-loader_primary {
+  --paper-loader-color: var(--primary-color);
+}
+
+:host.paper-loader_secondary {
+  --paper-loader-color: var(--subtext-color);
+}
+
+:host.paper-loader_ok {
+  --paper-loader-color: #2ecc71;
+}
+
+.paper-loader__ring {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  border: var(--paper-loader-stroke) solid
+    color-mix(in srgb, var(--paper-loader-color) 25%, transparent);
+  border-block-start-color: var(--paper-loader-color);
+  animation: paper-loader-spin 0.75s linear infinite;
+  box-sizing: border-box;
+}
+
+@keyframes paper-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

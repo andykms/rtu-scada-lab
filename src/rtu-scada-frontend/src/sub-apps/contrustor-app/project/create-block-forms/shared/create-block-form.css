@@ -14,3 +14,18 @@
   color: var(--text-color);
   background: transparent;
 }
+
+/** Request/response types, interval timing, and similar paired fields. */
+.create-block-form .form-fields-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.create-block-form .form-fields-row > paper-textfield {
+  flex: 1 1 180px;
+  min-inline-size: 140px;
+  max-inline-size: none;
+}

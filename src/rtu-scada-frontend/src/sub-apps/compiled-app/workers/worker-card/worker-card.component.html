@@ -1,0 +1,24 @@
+<article
+  type="button"
+  class="worker-card"
+  paperCard
+  size="m"
+  [pointer]="true"
+  (click)="onOpen()"
+>
+  <div class="card-head" paperText size="s">
+    <span>ID: {{ worker().blockId }}</span>
+    <span>{{ blockTypeLabel(worker().blockType) }}</span>
+  </div>
+  <span paperText size="l">{{ worker().blockName }}</span>
+  <div class="card-meta" paperText size="m">
+    <span class="badge" [class]="statusClass(worker().status)" paperText size="m">
+      {{ statusLabel(worker().status) }}
+    </span>
+    <paper-icon
+      [icon]="blockTypeIcon(worker().blockType)"
+      size="l"
+      [primary]="false"
+    ></paper-icon>
+  </div>
+</article>

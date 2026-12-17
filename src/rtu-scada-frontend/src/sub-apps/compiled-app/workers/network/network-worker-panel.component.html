@@ -1,0 +1,11 @@
+@if (title()) {
+  <h3 paperText size="m">{{ title() }}</h3>
+}
+<compiled-connection-editor
+  [block]="block()"
+  [blockType]="blockType()"
+></compiled-connection-editor>
+<compiled-event-feed
+  [events]="events()"
+  [emptyLabel]="labels().compileNoEvents"
+></compiled-event-feed>

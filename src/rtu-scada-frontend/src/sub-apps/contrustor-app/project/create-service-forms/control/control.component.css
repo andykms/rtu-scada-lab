@@ -1,0 +1,9 @@
+.control-form .watches-list,
+.control-form .rules-list,
+.control-form .actions-list,
+.control-form .filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-block: 12px;
+}

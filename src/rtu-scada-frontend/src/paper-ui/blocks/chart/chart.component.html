@@ -1,0 +1,37 @@
+<paper-resizable-frame [defaultHeight]="280" [resetLabel]="resetLabel()">
+  <div
+    class="chart-wrap"
+    [class.chart-wrap_panning]="panning()"
+    (wheel)="onWheel($event)"
+  >
+    @if (showZoom()) {
+      <paper-zoom-toolbar
+        [isZoomed]="isZoomed()"
+        [resetLabel]="resetZoomLabel()"
+        (zoomIn)="zoomIn()"
+        (zoomOut)="zoomOut()"
+        (resetZoom)="resetZoom()"
+      ></paper-zoom-toolbar>
+    }
+    <canvas
+      #canvas
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event)"
+      (pointerleave)="onPointerUp($event)"
+    ></canvas>
+    @if (showXScroll()) {
+      <input
+        class="x-scroll"
+        type="range"
+        [min]="0"
+        [max]="xScrollMax()"
+        [step]="xScrollStep()"
+        [value]="xScrollValue()"
+        (input)="onXScroll($event)"
+        aria-label="X"
+      />
+    }
+  </div>
+</paper-resizable-frame>

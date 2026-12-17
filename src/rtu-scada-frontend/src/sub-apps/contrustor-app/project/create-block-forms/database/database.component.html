@@ -101,36 +101,40 @@
             <input paperInput type="text" formControlName="rawQuery" autocomplete="off" />
           </paper-textfield>
 
-          <paper-textfield size="m">
-            <paper-select-list
-              formControlName="rawTimeOption"
-              [variants]="rawTimeVariants"
-              [labelResolver]="resolveRawTimeLabel"
-            >
-              <label paperLabel>{{ labels().httpWhenSend }}</label>
-              <input paperInput readonly #inputList />
-            </paper-select-list>
-          </paper-textfield>
-
-          @if (rawTimeOption() === timeOptions.INTERVAL) {
-            <paper-textfield size="m">
-              <label paperLabel>{{ labels().httpPeriodMs }}</label>
-              <input paperInput type="number" formControlName="rawPeriod" />
-            </paper-textfield>
-          }
-
-          @if (rawTimeOption() === timeOptions.BY_SIGNAL) {
+          <div class="form-fields-row">
             <paper-textfield size="m">
               <paper-select-list
-                formControlName="rawTypeRequestData"
-                [variants]="rawTypeVariants"
-                [labelResolver]="resolveDataTypeLabel"
+                formControlName="rawTimeOption"
+                [variants]="rawTimeVariants"
+                [labelResolver]="resolveRawTimeLabel"
               >
-                <label paperLabel>{{ labels().dbSignalDataType }}</label>
+                <label paperLabel>{{ labels().httpWhenSend }}</label>
                 <input paperInput readonly #inputList />
               </paper-select-list>
             </paper-textfield>
 
+            @if (rawTimeOption() === timeOptions.INTERVAL) {
+              <paper-textfield size="m">
+                <label paperLabel>{{ labels().httpPeriodMs }}</label>
+                <input paperInput type="number" formControlName="rawPeriod" />
+              </paper-textfield>
+            }
+
+            @if (rawTimeOption() === timeOptions.BY_SIGNAL) {
+              <paper-textfield size="m">
+                <paper-select-list
+                  formControlName="rawTypeRequestData"
+                  [variants]="rawTypeVariants"
+                  [labelResolver]="resolveDataTypeLabel"
+                >
+                  <label paperLabel>{{ labels().dbSignalDataType }}</label>
+                  <input paperInput readonly #inputList />
+                </paper-select-list>
+              </paper-textfield>
+            }
+          </div>
+
+          @if (rawTimeOption() === timeOptions.BY_SIGNAL) {
             <p class="hint" paperText size="s">{{ labels().dbRawDataHint }}</p>
 
             @if (showSqlInjectionWarning()) {

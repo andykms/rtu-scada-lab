@@ -1,0 +1,180 @@
+<div class="filters-editor nested-filters">
+  <div class="row-actions">
+    <p class="hint" paperText size="s">
+      {{ mode === dataTypes.JSON ? labels().scJsonFields : labels().controlFiltersTitle }}
+    </p>
+    <button type="button" paperButton size="s" (click)="addItem()">
+      {{ mode === dataTypes.JSON ? labels().scAddJsonField : labels().scenarioAddFilter }}
+    </button>
+  </div>
+
+  @if (mode === dataTypes.JSON) {
+    <div class="filters-list">
+      @for (fieldCtrl of items.controls; track $index; let fi = $index) {
+        <div class="filter-card" [formGroup]="fieldCtrl">
+          <div class="row-actions">
+            <span paperText size="s">{{ labels().scJsonField }} {{ fi + 1 }}</span>
+            <button type="button" paperButton size="s" (click)="removeItem(fi)">
+              {{ labels().removeBlock }}
+            </button>
+          </div>
+
+          <div class="domain-grid">
+            <paper-textfield size="s">
+              <label paperLabel>{{ labels().scJsonFieldName }}</label>
+              <input
+                paperInput
+                type="text"
+                formControlName="fieldName"
+                (input)="emitChanged()"
+              />
+            </paper-textfield>
+            <paper-textfield size="s">
+              <paper-select-list
+                formControlName="type"
+                [variants]="typeVariants"
+                [labelResolver]="resolveJsonTypeLabel"
+                (change)="onJsonTypeChange(fi)"
+              >
+                <label paperLabel>{{ labels().scJsonFieldType }}</label>
+                <input paperInput readonly #inputList />
+              </paper-select-list>
+            </paper-textfield>
+          </div>
+
+          <label class="flag-row compact" paperText size="s">
+            <input
+              paperCheckbox
+              size="m"
+              type="checkbox"
+              formControlName="isRequired"
+              (change)="emitChanged()"
+            />
+            {{ labels().scJsonFieldRequired }}
+          </label>
+
+          @if (jsonListFilterDataType(fi); as listDataType) {
+            <div class="nested-options">
+              <constructor-scenario-filters-list
+                [filters]="jsonFiltersOf(fi)"
+                [dataType]="listDataType"
+                (changed)="emitChanged()"
+              />
+            </div>
+          }
+
+          @if (jsonFieldType(fi) === dataTypes.ARRAY_ANY) {
+            <div class="nested-options">
+              <constructor-scenario-nested-filters
+                [mode]="dataTypes.ARRAY_ANY"
+                [items]="jsonArrayAnyOf(fi)"
+                (changed)="emitChanged()"
+              />
+            </div>
+          }
+
+          @if (jsonFieldType(fi) === dataTypes.JSON) {
+            <div class="nested-options">
+              <constructor-scenario-nested-filters
+                [mode]="dataTypes.JSON"
+                [items]="jsonNestedJsonOf(fi)"
+                (changed)="emitChanged()"
+              />
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="filters-list">
+      @for (fCtrl of items.controls; track $index; let fi = $index) {
+        <div class="filter-card" [formGroup]="fCtrl">
+          <div class="row-actions">
+            <paper-textfield size="s" class="filter-kind-field">
+              <paper-select-list
+                formControlName="kind"
+                [variants]="arrayAnyKindVariants"
+                [labelResolver]="resolveArrayAnyKindLabel"
+                (change)="emitChanged()"
+              >
+                <label paperLabel>{{ labels().scenarioFilterKind }}</label>
+                <input paperInput readonly #inputList />
+              </paper-select-list>
+            </paper-textfield>
+            <button type="button" paperButton size="s" (click)="removeItem(fi)">
+              {{ labels().removeBlock }}
+            </button>
+          </div>
+
+          @if (arrayAnyNeedsNumber(arrayAnyKind(fi))) {
+            <paper-textfield size="s">
+              <label paperLabel>{{ arrayAnyNumberLabel(arrayAnyKind(fi)) }}</label>
+              <input
+                paperInput
+                type="number"
+                formControlName="numberValue"
+                (input)="emitChanged()"
+              />
+            </paper-textfield>
+          }
+
+          @if (arrayAnyNeedsIndex(arrayAnyKind(fi))) {
+            <paper-textfield size="s">
+              <label paperLabel>{{ labels().scFilterIndex }}</label>
+              <input
+                paperInput
+                type="number"
+                formControlName="index"
+                (input)="emitChanged()"
+              />
+            </paper-textfield>
+          }
+
+          @if (arrayAnyNeedsElementType(arrayAnyKind(fi))) {
+            <paper-textfield size="s">
+              <paper-select-list
+                formControlName="elementType"
+                [variants]="elementTypeVariants"
+                [labelResolver]="resolveElementTypeLabel"
+                (change)="onArrayAnyElementTypeChange(fi)"
+              >
+                <label paperLabel>{{ labels().scArrAnyElementType }}</label>
+                <input paperInput readonly #inputList />
+              </paper-select-list>
+            </paper-textfield>
+
+            @if (arrayAnyListFilterDataType(fi); as listDataType) {
+              <div class="nested-options">
+                <constructor-scenario-filters-list
+                  [filters]="nestedFiltersOf(fi)"
+                  [dataType]="listDataType"
+                  (changed)="emitChanged()"
+                />
+              </div>
+            }
+
+            @if (arrayAnyElementType(fi) === dataTypes.ARRAY_ANY) {
+              <div class="nested-options">
+                <constructor-scenario-nested-filters
+                  [mode]="dataTypes.ARRAY_ANY"
+                  [items]="nestedArrayAnyOf(fi)"
+                  (changed)="emitChanged()"
+                />
+              </div>
+            }
+
+            @if (arrayAnyElementType(fi) === dataTypes.JSON) {
+              <div class="nested-options">
+                <constructor-scenario-nested-filters
+                  [mode]="dataTypes.JSON"
+                  [items]="nestedJsonOf(fi)"
+                  (changed)="emitChanged()"
+                />
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

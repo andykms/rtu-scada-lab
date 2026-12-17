@@ -1,0 +1,52 @@
+@if (!embedded()) {
+  <h1 paperText size="l">{{ labels().workers }}</h1>
+}
+
+@if (showFilters()) {
+  <div class="filters">
+    <paper-textfield size="s">
+      <label paperLabel for="worker-search">{{ labels().compileFilterSearch }}</label>
+      <input
+        paperInput
+        id="worker-search"
+        type="search"
+        [formControl]="searchControl"
+      />
+    </paper-textfield>
+
+    <paper-textfield size="s">
+      <paper-select-list
+        [formControl]="typeControl"
+        [variants]="typeVariants()"
+        [labelResolver]="resolveTypeLabel"
+      >
+        <label paperLabel>{{ labels().compileFilterType }}</label>
+        <input paperInput readonly #inputList />
+      </paper-select-list>
+    </paper-textfield>
+
+    <paper-textfield size="s">
+      <paper-select-list
+        [formControl]="statusControl"
+        [variants]="statusVariants()"
+        [labelResolver]="resolveStatusLabel"
+      >
+        <label paperLabel>{{ labels().compileFilterStatus }}</label>
+        <input paperInput readonly #inputList />
+      </paper-select-list>
+    </paper-textfield>
+  </div>
+}
+
+@if (filtered().length === 0) {
+  <p paperText size="m">{{ labels().compileNoWorkers }}</p>
+} @else {
+  <div class="grid">
+    @for (worker of filtered(); track worker.blockId) {
+      <compiled-worker-card
+        [worker]="worker"
+        (open)="openWorker($event)"
+      ></compiled-worker-card>
+    }
+  </div>
+}

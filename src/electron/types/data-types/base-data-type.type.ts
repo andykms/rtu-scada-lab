@@ -15,7 +15,8 @@ export enum EDataTypes {
     ARRAY_STRINGS
 }
 
-export interface IBaseDataType<T extends EDataTypes, K> {
+export interface IBaseDataType<T extends EDataTypes, K extends any> {
     dataType: T;
-    valueSource: K;
+    valueSource: Buffer;
+    getNativeValue: ()=>K;
 }

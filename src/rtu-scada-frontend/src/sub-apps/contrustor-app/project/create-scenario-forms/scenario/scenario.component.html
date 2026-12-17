@@ -1,0 +1,302 @@
+<section class="scenario-form">
+  <form [formGroup]="form" (input)="onFormDomEvent()" (change)="onFormDomEvent()">
+    <div class="pipeline-card" paperCard>
+      <p class="section-title" paperText size="m">{{ labels().scenarioSettings }}</p>
+      <paper-textfield size="m">
+        <label paperLabel>{{ labels().scenarioName }}</label>
+        <input paperInput type="text" formControlName="scenarioName" autocomplete="off" />
+      </paper-textfield>
+      <label class="flag-row" paperText size="s">
+        <input paperCheckbox size="m" type="checkbox" formControlName="runOnAppStart" />
+        {{ labels().scenarioRunOnStart }}
+      </label>
+      <label class="flag-row" paperText size="s">
+        <input paperCheckbox size="m" type="checkbox" formControlName="userCanInitiate" />
+        {{ labels().scenarioUserCanStart }}
+      </label>
+    </div>
+
+    <paper-diving-line />
+
+    <div class="pipeline-card">
+      <div class="row-actions">
+        <p class="section-title" paperText size="m">{{ labels().scenarioSteps }}</p>
+        <button type="button" paperButton size="m" (click)="addStep()">
+          {{ labels().scenarioAddStep }}
+        </button>
+      </div>
+
+      <div formArrayName="steps" class="steps-list">
+        @for (stepCtrl of steps.controls; track $index; let si = $index) {
+        <div paperCard class="step-card-container"> 
+          <div class="step-card" [formGroupName]="si">
+            <div class="row-actions">
+              <span paperText size="s">{{ labels().scenarioStep }} {{ si + 1 }}</span>
+              <button type="button" paperButton size="s" (click)="removeStep(si)">
+                {{ labels().removeBlock }}
+              </button>
+            </div>
+
+            <div formArrayName="actions" class="actions-list">
+              @for (actionCtrl of actionsOf(si).controls; track $index; let ai = $index) {
+              <div class="action-card" [formGroupName]="ai">
+                <div class="row-actions">
+                  <paper-textfield size="s">
+                    <paper-select-list formControlName="actionType" [variants]="actionTypeVariants"
+                      [labelResolver]="resolveActionTypeLabel">
+                      <label paperLabel>{{ labels().scenarioActionType }}</label>
+                      <input paperInput readonly #inputList />
+                    </paper-select-list>
+                  </paper-textfield>
+                  <button type="button" paperButton size="s" (click)="removeAction(si, ai)">
+                    {{ labels().removeBlock }}
+                  </button>
+                </div>
+
+                @if (
+                actionCtrl.get('actionType')?.value === actionTypes.SEND_DATA_TO_BLOCK ||
+                actionCtrl.get('actionType')?.value === actionTypes.SIMULATE_DATA_FROM_BLOCK ||
+                actionCtrl.get('actionType')?.value === actionTypes.MOCK_BLOCK
+                ) {
+                <div class="domain-grid">
+                  <paper-textfield size="s">
+                    <paper-select-list formControlName="blockId" [variants]="
+                            actionCtrl.get('actionType')?.value === actionTypes.SEND_DATA_TO_BLOCK
+                              ? blockIdVariants
+                              : producerBlockIds
+                          " [labelResolver]="resolveBlockLabel">
+                      <label paperLabel>{{ labels().controlSelectBlock }}</label>
+                      <input paperInput readonly #inputList />
+                    </paper-select-list>
+                  </paper-textfield>
+                  <paper-textfield size="s">
+                    <paper-select-list formControlName="payloadType" [variants]="payloadTypeVariants"
+                      [labelResolver]="resolveDataTypeLabel">
+                      <label paperLabel>{{ labels().interactionPayloadType }}</label>
+                      <input paperInput readonly #inputList />
+                    </paper-select-list>
+                  </paper-textfield>
+                </div>
+
+                @switch (actionCtrl.get('payloadType')?.value) {
+                @case (dataTypes.NUMBER) {
+                <paper-textfield size="m">
+                  <label paperLabel>{{ labels().interactionPayloadValue }}</label>
+                  <input paperInput type="number" formControlName="numberValue" />
+                </paper-textfield>
+                }
+                @case (dataTypes.STRING) {
+                <paper-textfield size="m">
+                  <label paperLabel>{{ labels().interactionPayloadValue }}</label>
+                  <input paperInput type="text" formControlName="stringValue" />
+                </paper-textfield>
+                }
+                @case (dataTypes.BOOLEAN) {
+                <paper-textfield size="m">
+                  <paper-select-list formControlName="booleanValue" [variants]="booleanVariants"
+                    [labelResolver]="resolveBooleanLabel">
+                    <label paperLabel>{{ labels().interactionPayloadValue }}</label>
+                    <input paperInput readonly #inputList />
+                  </paper-select-list>
+                </paper-textfield>
+                }
+                @case (dataTypes.BYTES) {
+                <paper-textfield size="m">
+                  <label paperLabel>Base64</label>
+                  <input paperInput type="text" formControlName="bytesBase64" />
+                </paper-textfield>
+                }
+                @case (dataTypes.JSON) {
+                <paper-textfield size="m">
+                  <label paperLabel>JSON</label>
+                  <input paperInput type="text" formControlName="jsonValue" />
+                </paper-textfield>
+                }
+                @case (dataTypes.ARRAY_NUMBERS) {
+                <div class="array-values" formArrayName="arrayNumbers">
+                  @for (v of arrayValuesOf(si, ai, 'arrayNumbers').controls; track $index; let vi = $index) {
+                  <div class="array-value-row">
+                    <paper-textfield size="s">
+                      <input paperInput type="number" [formControlName]="vi" />
+                    </paper-textfield>
+                    <button type="button" paperButton size="s" (click)="removeArrayValue(si, ai, 'arrayNumbers', vi)">
+                      {{ labels().removeBlock }}
+                    </button>
+                  </div>
+                  }
+                </div>
+                <button type="button" paperButton size="s" (click)="addArrayValue(si, ai, 'arrayNumbers')">
+                  {{ labels().scenarioAddValue }}
+                </button>
+                }
+                @case (dataTypes.ARRAY_STRINGS) {
+                <div class="array-values" formArrayName="arrayStrings">
+                  @for (v of arrayValuesOf(si, ai, 'arrayStrings').controls; track $index; let vi = $index) {
+                  <div class="array-value-row">
+                    <paper-textfield size="s">
+                      <input paperInput type="text" [formControlName]="vi" />
+                    </paper-textfield>
+                    <button type="button" paperButton size="s" (click)="removeArrayValue(si, ai, 'arrayStrings', vi)">
+                      {{ labels().removeBlock }}
+                    </button>
+                  </div>
+                  }
+                </div>
+                <button type="button" paperButton size="s" (click)="addArrayValue(si, ai, 'arrayStrings')">
+                  {{ labels().scenarioAddValue }}
+                </button>
+                }
+                }
+                }
+
+                @if (actionCtrl.get('actionType')?.value === actionTypes.WAIT) {
+                <paper-textfield size="m">
+                  <label paperLabel>{{ labels().scenarioDelayMs }}</label>
+                  <input paperInput type="number" formControlName="delayMs" />
+                </paper-textfield>
+                }
+
+                @if (
+                actionCtrl.get('actionType')?.value === actionTypes.DISABLE_BLOCKS ||
+                actionCtrl.get('actionType')?.value === actionTypes.ENABLE_BLOCKS
+                ) {
+                <paper-textfield size="m">
+                  <label paperLabel>{{ labels().controlStopBlockIds }}</label>
+                  <input paperInput type="text" formControlName="blockIdsText" />
+                </paper-textfield>
+                }
+
+                @if (actionCtrl.get('actionType')?.value === actionTypes.EXPECT) {
+                <div class="row-actions">
+                  <p class="section-title" paperText size="s">{{ labels().scenarioConditions }}</p>
+                  <button type="button" paperButton size="s" (click)="addCondition(si, ai)">
+                    {{ labels().scenarioAddCondition }}
+                  </button>
+                </div>
+                <div formArrayName="conditions" class="conditions-list">
+                  @for (condCtrl of conditionsOf(si, ai).controls; track $index; let ci = $index) {
+                  @if (ci > 0) {
+                  <div class="condition-operator" [formGroup]="condCtrl">
+                    <paper-textfield size="s">
+                      <paper-select-list formControlName="operatorBefore" [variants]="logicalOpVariants"
+                        [labelResolver]="resolveLogicalOpLabel">
+                        <label paperLabel>{{ labels().scenarioLogicalOp }}</label>
+                        <input paperInput readonly #inputList />
+                      </paper-select-list>
+                    </paper-textfield>
+                  </div>
+                  }
+                  <div class="condition-card" [formGroupName]="ci">
+                    <div class="row-actions">
+                      <label class="flag-row compact" paperText size="s">
+                        <input paperCheckbox size="m" type="checkbox" formControlName="negate" />
+                        {{ labels().scenarioNegate }}
+                      </label>
+                      <button type="button" paperButton size="s" (click)="removeCondition(si, ai, ci)">
+                        {{ labels().removeBlock }}
+                      </button>
+                    </div>
+                    <paper-textfield size="s">
+                      <paper-select-list formControlName="kind" [variants]="expectKindVariants"
+                        [labelResolver]="resolveExpectKindLabel">
+                        <label paperLabel>{{ labels().scenarioConditionKind }}</label>
+                        <input paperInput readonly #inputList />
+                      </paper-select-list>
+                    </paper-textfield>
+
+                    @if (condCtrl.get('kind')?.value === expectKinds.BLOCK_RECEIVED_DATA) {
+                    <div class="domain-grid">
+                      <paper-textfield size="s">
+                        <paper-select-list formControlName="receivedBlockId" [variants]="blockIdVariants"
+                          [labelResolver]="resolveBlockLabel">
+                          <label paperLabel>{{ labels().controlSelectBlock }}</label>
+                          <input paperInput readonly #inputList />
+                        </paper-select-list>
+                      </paper-textfield>
+                      <paper-textfield size="s">
+                        <paper-select-list formControlName="receivedCheck" [variants]="receivedCheckVariants"
+                          [labelResolver]="resolveReceivedCheckLabel">
+                          <label paperLabel>{{ labels().scenarioReceivedCheck }}</label>
+                          <input paperInput readonly #inputList />
+                        </paper-select-list>
+                      </paper-textfield>
+                    </div>
+                    @if (condCtrl.get('receivedCheck')?.value === receivedKinds.ORDER) {
+                    <paper-textfield size="s">
+                      <label paperLabel>{{ labels().scenarioReceivedOrder }}</label>
+                      <input paperInput type="number" formControlName="receivedOrder" />
+                    </paper-textfield>
+                    }
+                    @if (condCtrl.get('receivedCheck')?.value === receivedKinds.TYPED) {
+                    <paper-textfield size="s">
+                      <paper-select-list formControlName="typedDataType" [variants]="typedDataTypeVariants"
+                        [labelResolver]="resolveDataTypeLabel" (change)="onTypedDataTypeChange(si, ai, ci)">
+                        <label paperLabel>{{ labels().interactionPayloadType }}</label>
+                        <input paperInput readonly #inputList />
+                      </paper-select-list>
+                    </paper-textfield>
+
+                    @if (typedListFilterDataType(si, ai, ci); as listDataType) {
+                    <constructor-scenario-filters-list [filters]="filtersOf(si, ai, ci)" [dataType]="listDataType"
+                      (changed)="onFormDomEvent()" />
+                    }
+
+                    @if (isTypedJson(si, ai, ci)) {
+                    <constructor-scenario-nested-filters [mode]="dataTypes.JSON" [items]="jsonFieldsOf(si, ai, ci)"
+                      (changed)="onFormDomEvent()" />
+                    }
+
+                    @if (isTypedArrayAny(si, ai, ci)) {
+                    <constructor-scenario-nested-filters [mode]="dataTypes.ARRAY_ANY"
+                      [items]="arrayAnyFiltersOf(si, ai, ci)" (changed)="onFormDomEvent()" />
+                    }
+                    }
+                    }
+
+                    @if (condCtrl.get('kind')?.value === expectKinds.ERROR_OCCURRED) {
+                    <paper-textfield size="s">
+                      <paper-select-list formControlName="errorScope" [variants]="errorScopeVariants"
+                        [labelResolver]="resolveErrorScopeLabel">
+                        <label paperLabel>{{ labels().scenarioErrorScope }}</label>
+                        <input paperInput readonly #inputList />
+                      </paper-select-list>
+                    </paper-textfield>
+                    @if (condCtrl.get('errorScope')?.value === errorScopes.BLOCK) {
+                    <paper-textfield size="m">
+                      <label paperLabel>{{ labels().controlStopBlockIds }}</label>
+                      <input paperInput type="text" formControlName="errorBlockIdsText" />
+                    </paper-textfield>
+                    <paper-textfield size="s">
+                      <paper-select-list formControlName="blockErrorReason" [variants]="blockErrorReasonVariants"
+                        [labelResolver]="resolveBlockErrorReasonLabel">
+                        <label paperLabel>{{ labels().scenarioErrorReason }}</label>
+                        <input paperInput readonly #inputList />
+                      </paper-select-list>
+                    </paper-textfield>
+                    } @else {
+                    <paper-textfield size="s">
+                      <paper-select-list formControlName="globalErrorReason" [variants]="globalErrorReasonVariants"
+                        [labelResolver]="resolveGlobalErrorReasonLabel">
+                        <label paperLabel>{{ labels().scenarioErrorReason }}</label>
+                        <input paperInput readonly #inputList />
+                      </paper-select-list>
+                    </paper-textfield>
+                    }
+                    }
+                  </div>
+                  }
+                </div>
+                }
+              </div>
+              }
+            </div>
+            <button type="button" paperButton size="s" (click)="addAction(si)">
+              {{ labels().scenarioAddAction }}
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+  </form>
+</section>

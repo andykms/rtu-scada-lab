@@ -1,0 +1,7 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./src/rtu-scada-frontend/tsconfig.app.json" },      // Angular
+    { "path": "./tsconfig.electron.json" }  // Electron
+  ]
+}

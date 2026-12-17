@@ -8,7 +8,7 @@
     (pointerdown)="onBlockPointerDown($event)"
   >
     <div class="scene-block-head" (pointerdown)="onHeaderPointerDown($event)">
-      <p class="block-id" paperText size="s">#{{ n.primaryBlockId }}</p>
+      <p class="block-id" paperText size="s">ID: {{ n.primaryBlockId }}</p>
       <p class="block-kind" paperText size="s">{{ n.kindLabel }}</p>
       <p class="block-name" paperText size="m">{{ n.blockName }}</p>
     </div>

@@ -1,0 +1,25 @@
+@if (canEdit()) {
+  <section class="connection">
+    <h3 paperText size="m">{{ labels().compileApplyConnection }}</h3>
+    <form class="form" [formGroup]="form" (ngSubmit)="apply()">
+      @if (showHost()) {
+        <paper-textfield size="s">
+          <label paperLabel for="conn-host">{{ labels().compileHost }}</label>
+          <input paperInput id="conn-host" type="text" formControlName="host" />
+        </paper-textfield>
+      }
+      <paper-textfield size="s">
+        <label paperLabel for="conn-port">{{ labels().compilePort }}</label>
+        <input paperInput id="conn-port" type="number" formControlName="port" />
+      </paper-textfield>
+      <div class="actions">
+        <button type="submit" paperButton size="s" [disabled]="busy()">
+          {{ labels().compileApplyConnection }}
+        </button>
+        <button type="button" paperButton size="s" [disabled]="busy()" (click)="reconnect()">
+          {{ labels().compileReconnect }}
+        </button>
+      </div>
+    </form>
+  </section>
+}

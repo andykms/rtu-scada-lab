@@ -1,0 +1,52 @@
+<section class="alert-summaries">
+  <article [class]="`alert-summary ${emergencySummary().count > 0 ? 'alert-has-emergency' : ''}`" paperCard size="m">
+    <h2 paperText size="m">{{ labels().compileCrashes }}</h2>
+    <p class="alert-summary-count" paperText size="xl">{{ emergencySummary().count || ""}}</p>
+    <p class="alert-summary-time" paperText size="s">
+      @if (emergencySummary().lastAt; as lastAt) {
+        <time>{{ lastAt | date: 'HH:mm:ss' }}</time>
+      } @else {
+        {{ labels().compileNoCrashes}}
+      }
+    </p>
+    <footer class="alert-summary-foot">
+      <button
+        type="button"
+        paperButton
+        size="s"
+        variant="secondary"
+        (click)="goToControl()"
+      >
+        {{ labels().compileGoTo }}
+      </button>
+    </footer>
+  </article>
+
+  <article [class]="`alert-summary ${warningSummary().count > 0 ? 'alert-has-warning' : ''}`" paperCard size="m">
+    <h2 paperText size="m">{{ labels().compileWarnings }}</h2>
+    <p class="alert-summary-count" paperText size="xl">{{ warningSummary().count || ""}}</p>
+    <p class="alert-summary-time" paperText size="s">
+      @if (warningSummary().lastAt; as lastAt) {
+        <time>{{ lastAt | date: 'HH:mm:ss' }}</time>
+      } @else {
+        {{ labels().compileNoWarnings}}
+      }
+    </p>
+    <footer class="alert-summary-foot">
+      <button
+        type="button"
+        paperButton
+        size="s"
+        variant="secondary"
+        (click)="goToControl()"
+      >
+        {{ labels().compileGoTo }}
+      </button>
+    </footer>
+  </article>
+</section>
+
+<section class="workers">
+  <h2 paperText size="l">{{ labels().workers }}</h2>
+  <compiled-app-workers-list [embedded]="true"></compiled-app-workers-list>
+</section>

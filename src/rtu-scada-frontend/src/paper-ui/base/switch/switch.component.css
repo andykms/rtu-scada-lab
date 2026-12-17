@@ -1,0 +1,36 @@
+.switch {
+  position: relative;
+  inline-size: 44px;
+  block-size: 24px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--text-color) 22%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.switch_on {
+  background: var(--primary-color);
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.switch_on .knob {
+  transform: translateX(20px);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

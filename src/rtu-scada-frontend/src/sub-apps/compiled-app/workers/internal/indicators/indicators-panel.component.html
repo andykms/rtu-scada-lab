@@ -1,0 +1,13 @@
+<div class="indicator">
+  <span class="indicator-value" paperText size="xl">{{ value() }}</span>
+  @if (trend(); as t) {
+    <paper-icon
+      class="indicator-trend"
+      [icon]="t.icon"
+      [type]="t.type"
+      [size]="t.size"
+      [weight]="t.weight"
+      [primary]="false"
+    ></paper-icon>
+  }
+</div>

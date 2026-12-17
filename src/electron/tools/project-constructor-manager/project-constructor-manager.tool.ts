@@ -18,6 +18,12 @@ import { ITcpClientBlock } from "../../types/blocks/network-blocks/tcp-client/tc
 import { ITcpServerBlock } from "../../types/blocks/network-blocks/tcp-server/tcp-server.type";
 import { EDataTypes } from "../../types/data-types/base-data-type.type";
 import { IProjectFile } from "../../types/project/project-file/project-file.type";
+import { EControlActionType } from "../../types/services/control/control-action-type.type";
+import { EControlChannel } from "../../types/services/control/control-channel.type";
+import { IControlServiceConfig } from "../../types/services/control/control-service.type";
+import { ILoggerServiceConfig } from "../../types/services/logger/logger-service.type";
+import { IScenario } from "../../types/scanarios/scenario.type";
+import { EScenarioActionType } from "../../types/scanarios/scenario-action-type.type";
 import { ProjectContructorTools } from "./project-contructor-tools.tool";
 
 export class ProjectConstructorManager extends ProjectContructorTools {
@@ -355,6 +361,181 @@ export class ProjectConstructorManager extends ProjectContructorTools {
     );
   }
 
+  async setLoggerService(
+    projectId: number,
+    config: ILoggerServiceConfig | null,
+  ): Promise<void> {
+    await this.ensureProjectId(projectId);
+    this.ensureServicesState();
+    if (config != null) {
+      for (const entry of config.blockPriorities ?? []) {
+        if (!this.blockExists(entry.blockId)) {
+          return Promise.reject(
+            new AppError(
+              `Служба логирования: блок с id ${entry.blockId} не найден в проекте`,
+              EAppErrorCodes.BlockNotAcceptData,
+            ),
+          );
+        }
+      }
+    }
+    this.currProjectState.projectData.services.logger = config;
+  }
+
+  async setControlService(
+    projectId: number,
+    config: IControlServiceConfig | null,
+  ): Promise<void> {
+    await this.ensureProjectId(projectId);
+    this.ensureServicesState();
+    if (config != null) {
+      for (const watch of config.watches ?? []) {
+        if (!this.blockExists(watch.blockId)) {
+          return Promise.reject(
+            new AppError(
+              `Служба контроля: блок с id ${watch.blockId} не найден в проекте`,
+              EAppErrorCodes.BlockNotAcceptData,
+            ),
+          );
+        }
+        const isNetwork =
+          watch.channel === EControlChannel.NETWORK_IN ||
+          watch.channel === EControlChannel.NETWORK_OUT;
+        if (isNetwork && !this.isNetworkBlock(watch.blockId)) {
+          return Promise.reject(
+            new AppError(
+              `Служба контроля: сетевые каналы доступны только для сетевых блоков (blockId ${watch.blockId})`,
+              EAppErrorCodes.BlockNotAcceptData,
+            ),
+          );
+        }
+        for (const rule of watch.rules ?? []) {
+          for (const action of rule.actions ?? []) {
+            if (action.type === EControlActionType.SEND_TO_BLOCK) {
+              const targetId = action.sendToBlock?.targetBlockId;
+              if (targetId == null || !this.blockExists(targetId)) {
+                return Promise.reject(
+                  new AppError(
+                    `Служба контроля: целевой блок для отправки данных не найден (id ${String(targetId)})`,
+                    EAppErrorCodes.BlockNotAcceptData,
+                  ),
+                );
+              }
+            }
+            if (action.type === EControlActionType.STOP_BLOCKS) {
+              for (const id of action.stopBlockIds ?? []) {
+                if (!this.blockExists(id)) {
+                  return Promise.reject(
+                    new AppError(
+                      `Служба контроля: блок для остановки с id ${id} не найден`,
+                      EAppErrorCodes.BlockNotAcceptData,
+                    ),
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    this.currProjectState.projectData.services.control = config;
+  }
+
+  async setScenario(projectId: number, scenario: IScenario): Promise<void> {
+    await this.ensureProjectId(projectId);
+    this.ensureScenariosState();
+    const name = (scenario.scenarioName ?? "").trim();
+    if (!name) {
+      return Promise.reject(
+        new AppError(
+          "Имя сценария не может быть пустым",
+          EAppErrorCodes.NotFullConfigurations,
+        ),
+      );
+    }
+    scenario.scenarioName = name;
+    const scenarios = this.currProjectState.projectData.scenarios;
+    const duplicate = scenarios.find(
+      (s) =>
+        s.scenarioId !== scenario.scenarioId &&
+        s.scenarioName.trim().toLowerCase() === name.toLowerCase(),
+    );
+    if (duplicate) {
+      return Promise.reject(
+        new AppError(
+          `Сценарий с именем "${name}" уже существует`,
+          EAppErrorCodes.NotFullConfigurations,
+        ),
+      );
+    }
+
+    for (const step of scenario.steps ?? []) {
+      for (const action of step.actions ?? []) {
+        const needsProducer =
+          action.actionType === EScenarioActionType.SIMULATE_DATA_FROM_BLOCK ||
+          action.actionType === EScenarioActionType.MOCK_BLOCK;
+        if (needsProducer) {
+          const blockId =
+            action.simulateDataFromBlock?.blockId ??
+            action.mockBlock?.blockId ??
+            null;
+          if (blockId == null || !this.blockExists(blockId)) {
+            return Promise.reject(
+              new AppError(
+                `Сценарий: блок с id ${String(blockId)} не найден`,
+                EAppErrorCodes.BlockNotAcceptData,
+              ),
+            );
+          }
+          if (!this.blockCanProduce(blockId)) {
+            return Promise.reject(
+              new AppError(
+                `Сценарий: блок с id ${blockId} не может передавать данные другим блокам`,
+                EAppErrorCodes.BlockNotAcceptData,
+              ),
+            );
+          }
+        }
+        if (action.actionType === EScenarioActionType.SEND_DATA_TO_BLOCK) {
+          const blockId = action.sendDataToBlock?.blockId;
+          if (blockId == null || !this.blockExists(blockId)) {
+            return Promise.reject(
+              new AppError(
+                `Сценарий: блок с id ${String(blockId)} не найден`,
+                EAppErrorCodes.BlockNotAcceptData,
+              ),
+            );
+          }
+        }
+      }
+    }
+
+    const index = scenarios.findIndex((s) => s.scenarioId === scenario.scenarioId);
+    if (index === -1) {
+      scenarios.push(scenario);
+    } else {
+      scenarios[index] = scenario;
+    }
+  }
+
+  async deleteScenario(projectId: number, scenarioId: number): Promise<void> {
+    await this.ensureProjectId(projectId);
+    this.ensureScenariosState();
+    const before = this.currProjectState.projectData.scenarios.length;
+    this.currProjectState.projectData.scenarios =
+      this.currProjectState.projectData.scenarios.filter(
+        (s) => s.scenarioId !== scenarioId,
+      );
+    if (this.currProjectState.projectData.scenarios.length === before) {
+      return Promise.reject(
+        new AppError(
+          `Сценарий с id ${scenarioId} не найден`,
+          EAppErrorCodes.BlockNotAcceptData,
+        ),
+      );
+    }
+  }
+
   async setDatabaseBlock(
     projectId: number,
     config: IDatabaseBlock,
@@ -420,6 +601,62 @@ export class ProjectConstructorManager extends ProjectContructorTools {
       );
     }
     return Promise.resolve();
+  }
+
+  private ensureServicesState(): void {
+    if (!this.currProjectState.projectData.services) {
+      this.currProjectState.projectData.services = {
+        logger: null,
+        control: null,
+      };
+    }
+  }
+
+  private ensureScenariosState(): void {
+    if (!this.currProjectState.projectData.scenarios) {
+      this.currProjectState.projectData.scenarios = [];
+    }
+  }
+
+  /** True if the block can emit data to other blocks (has a response / output type). */
+  private blockCanProduce(blockId: number): boolean {
+    const outputType = this.resolveBlockOutputType(blockId);
+    return outputType != null && outputType !== EDataTypes.NOTHING;
+  }
+
+  private blockExists(blockId: number): boolean {
+    const { networkBlocks, internalBlocks } =
+      this.currProjectState.projectData.blocks;
+    const lists: { blockId: number }[][] = [
+      networkBlocks.tcpServers,
+      networkBlocks.tcpClients,
+      networkBlocks.mqttClients,
+      networkBlocks.httpClients,
+      networkBlocks.modbusRtu,
+      networkBlocks.modbusTcp,
+      networkBlocks.database,
+      networkBlocks.com,
+      internalBlocks.converters,
+      internalBlocks.graphs,
+      internalBlocks.indicators,
+      internalBlocks.media,
+      internalBlocks.interactions ?? [],
+    ];
+    return lists.some((list) => list.some((b) => b.blockId === blockId));
+  }
+
+  private isNetworkBlock(blockId: number): boolean {
+    const nb = this.currProjectState.projectData.blocks.networkBlocks;
+    return (
+      nb.tcpServers.some((b) => b.blockId === blockId) ||
+      nb.tcpClients.some((b) => b.blockId === blockId) ||
+      nb.mqttClients.some((b) => b.blockId === blockId) ||
+      nb.httpClients.some((b) => b.blockId === blockId) ||
+      nb.modbusRtu.some((b) => b.blockId === blockId) ||
+      nb.modbusTcp.some((b) => b.blockId === blockId) ||
+      nb.database.some((b) => b.blockId === blockId) ||
+      nb.com.some((b) => b.blockId === blockId)
+    );
   }
 
   private upsertNetworkBlock<

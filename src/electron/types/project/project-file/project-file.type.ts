@@ -12,6 +12,8 @@ import { IMqttClientBlock } from "../../blocks/network-blocks/mqtt-client/mqtt-c
 import { ITcpClientBlock } from "../../blocks/network-blocks/tcp-client/tcp-client.type";
 import { ITcpServerBlock } from "../../blocks/network-blocks/tcp-server/tcp-server.type";
 import { IProjectFileInfo } from "./project-file-info.type";
+import { IProjectServices } from "./project-services.type";
+import { IScenario } from "../../scanarios/scenario.type";
 
 export interface IProjectSceneState {
   nodePositions: {
@@ -46,5 +48,7 @@ export interface IProjectFile extends IProjectFileInfo {
       [key in number]: number[];
     };
     scene: IProjectSceneState;
+    services: IProjectServices;
+    scenarios: IScenario[];
   };
 }

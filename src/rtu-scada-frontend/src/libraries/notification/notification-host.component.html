@@ -1,0 +1,29 @@
+@if (notifications.items().length > 0) {
+  <div class="toast-stack" aria-live="polite">
+    @for (item of notifications.items(); track item.id) {
+      <div class="toast" [attr.data-kind]="item.kind">
+        <div class="toast-body">
+          <strong paperText size="s">{{ item.title }}</strong>
+          @if (item.message) {
+            <p paperText size="s">{{ item.message }}</p>
+          }
+        </div>
+        <div class="toast-actions">
+          @if (item.action; as action) {
+            <button type="button" paperButton size="s" (click)="onAction(item.id)" variant="secondary">
+              {{ action.label }}
+            </button>
+          }
+          <button
+            type="button"
+            class="toast-close"
+            (click)="dismiss(item.id)"
+            [attr.aria-label]="labels().compileDismiss"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

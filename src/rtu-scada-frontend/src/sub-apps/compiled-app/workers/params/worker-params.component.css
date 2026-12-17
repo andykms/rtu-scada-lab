@@ -1,0 +1,8 @@
+.params-view {
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.params-view :is(button, .connections, constructor-block-connections-ribbon) {
+  display: none !important;
+}

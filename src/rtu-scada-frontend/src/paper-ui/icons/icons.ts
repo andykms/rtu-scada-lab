@@ -9,5 +9,31 @@ export enum PAPER_ICONS {
     DELETE="delete",
     CLOSE="close",
     EDIT="edit",
-    BLOCK="block"
+    BLOCK="block",
+    SERVICE="service",
+    SCENARIO="scenario",
+    NEW_FILE="new-file",
+    SAVE_FILE="save-file",
+    SAVE_FILE_AS="save-file-as",
+    CONVERT="convert",
+    GRAPH="graph",
+    INDICATORS="indicators",
+    MEDIA="media",
+    INTERACTION="interaction",
+    SERVER="server",
+    CLIENT="client",
+    LETTER="letter",
+    HTTP_CLIENT="http-client",
+    PORT="port",
+    DATABASE="database",
+    PLC="plc",
+    ETHERNET="ethernet",
+    RS_485="rs-485",
+    ARROW_UP="arrow-up",
+    ARROW_DOWN="arrow-down",
+    LANGUAGE="language",
+    THEME="theme",
 }
+
+export type PaperIconType = 'base' | 'ok' | 'danger';
+export type PaperIconWeight = 'regular' | 'bold';

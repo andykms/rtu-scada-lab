@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-block-size: 220px;
+}
+
+.x-axis {
+  max-inline-size: 320px;
+}
+
+.x-axis paper-textfield {
+  inline-size: 100%;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.stat-card {
+  min-block-size: 72px;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stat-label {
+  color: var(--subtext-color);
+}
+
+.stat-value {
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}

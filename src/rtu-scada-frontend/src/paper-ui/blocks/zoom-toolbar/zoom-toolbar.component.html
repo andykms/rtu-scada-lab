@@ -1,0 +1,30 @@
+<div class="zoom-toolbar" role="toolbar" aria-label="zoom">
+  <button
+    type="button"
+    paperButton
+    size="xs"
+    (click)="zoomIn.emit(); $event.stopPropagation()"
+    aria-label="+"
+  >
+    +
+  </button>
+  <button
+    type="button"
+    paperButton
+    size="xs"
+    (click)="zoomOut.emit(); $event.stopPropagation()"
+    aria-label="-"
+  >
+    −
+  </button>
+  @if (isZoomed()) {
+    <button
+      type="button"
+      paperButton
+      size="xs"
+      (click)="resetZoom.emit(); $event.stopPropagation()"
+    >
+      {{ resetLabel() }}
+    </button>
+  }
+</div>

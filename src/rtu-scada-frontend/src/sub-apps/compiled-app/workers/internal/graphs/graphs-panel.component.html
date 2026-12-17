@@ -1,0 +1,37 @@
+<paper-chart
+  [graphType]="resolvedType()"
+  [series]="chartSeries()"
+  [title]="title()"
+  [yUnit]="yUnit()"
+  [xAxisMode]="chartXAxisMode()"
+  [xAxisTitle]="xAxisTitle()"
+  [yAxisTitle]="yAxisTitle()"
+  [resetLabel]="labels().compileReset"
+  [resetZoomLabel]="labels().compileResetZoom"
+></paper-chart>
+
+@if (isLine()) {
+  <div class="x-axis">
+    <paper-textfield size="s">
+      <paper-select-list
+        [formControl]="xAxisControl"
+        [variants]="xAxisVariants()"
+        [labelResolver]="resolveXAxisLabel"
+      >
+        <label paperLabel>{{ labels().compileGraphXAxis }}</label>
+        <input paperInput readonly #inputList />
+      </paper-select-list>
+    </paper-textfield>
+  </div>
+}
+
+<paper-collapse [title]="labels().compileGraphStats">
+  <div class="stats-grid">
+    @for (stat of chartStats(); track stat.key) {
+      <article class="stat-card" paperCard size="s">
+        <span class="stat-label" paperText size="s" [subtext]="true">{{ stat.label }}</span>
+        <span class="stat-value" paperText size="m">{{ stat.value }}</span>
+      </article>
+    }
+  </div>
+</paper-collapse>

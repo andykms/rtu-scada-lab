@@ -1,0 +1,11 @@
+<button
+  type="button"
+  class="switch"
+  role="switch"
+  [attr.aria-checked]="checked()"
+  [class.switch_on]="checked()"
+  [disabled]="disabled()"
+  (click)="toggle()"
+>
+  <span class="knob"></span>
+</button>

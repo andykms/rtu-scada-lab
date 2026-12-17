@@ -1,0 +1,105 @@
+<div class="shell">
+  <aside class="menu">
+    <a
+      class="menu-option"
+      routerLink="/compile/home"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/home')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().home }}</span>
+      </div>
+      <paper-icon icon="home" size="xl" [primary]="isActive('/compile/home')"></paper-icon>
+    </a>
+    <a
+      class="menu-option"
+      routerLink="/compile/workers"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/workers')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().workers }}</span>
+      </div>
+      <paper-icon icon="block" size="xl" [primary]="isActive('/compile/workers')"></paper-icon>
+    </a>
+    <a
+      class="menu-option"
+      routerLink="/compile/scenarios"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/scenarios')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().scenarios }}</span>
+      </div>
+      <paper-icon icon="scenario" size="xl" [primary]="isActive('/compile/scenarios')"></paper-icon>
+    </a>
+    <a
+      class="menu-option"
+      routerLink="/compile/control"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/control')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().control }}</span>
+      </div>
+      <paper-icon icon="info" size="xl" [primary]="isActive('/compile/control')"></paper-icon>
+    </a>
+    <a
+      class="menu-option"
+      routerLink="/compile/debug"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/debug')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().debug }}</span>
+      </div>
+      <paper-icon icon="convert" size="xl" [primary]="isActive('/compile/debug')"></paper-icon>
+    </a>
+    <a
+      class="menu-option"
+      routerLink="/compile/interfaces"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/interfaces')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().interfaces }}</span>
+      </div>
+      <paper-icon icon="graph" size="xl" [primary]="isActive('/compile/interfaces')"></paper-icon>
+    </a>
+    <a
+      class="menu-option"
+      routerLink="/compile/settings"
+      paperText
+      size="l"
+      [link]="true"
+      [activeLink]="isActive('/compile/settings')"
+    >
+      <div class="extended-text">
+        <span>{{ labels().settings }}</span>
+      </div>
+      <paper-icon icon="settings" size="xl" [primary]="isActive('/compile/settings')"></paper-icon>
+    </a>
+  </aside>
+
+  <div class="main">
+    <section class="outlet">
+      <router-outlet />
+    </section>
+  </div>
+
+  <div class="bar">
+    <compiled-app-bar></compiled-app-bar>
+  </div>
+</div>

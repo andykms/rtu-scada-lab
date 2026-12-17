@@ -84,28 +84,30 @@
       <div class="flags-container">
         <paper-diving-line />
 
-        <paper-textfield size="m">
-          <paper-select-list
-            formControlName="timeRequestOption"
-            [variants]="timeOptionVariants"
-            [labelResolver]="resolveTimeOptionLabel"
-          >
-            <label paperLabel>{{ labels().httpWhenSend }}</label>
-            <input paperInput readonly #inputList />
-          </paper-select-list>
-        </paper-textfield>
-
-        @if (showPeriod()) {
+        <div class="form-fields-row">
           <paper-textfield size="m">
-            <label paperLabel>{{ labels().httpPeriodMs }}</label>
-            <input paperInput type="number" formControlName="period" />
+            <paper-select-list
+              formControlName="timeRequestOption"
+              [variants]="timeOptionVariants"
+              [labelResolver]="resolveTimeOptionLabel"
+            >
+              <label paperLabel>{{ labels().httpWhenSend }}</label>
+              <input paperInput readonly #inputList />
+            </paper-select-list>
           </paper-textfield>
-        }
 
-        <paper-textfield size="m">
-          <label paperLabel>{{ labels().httpCountRequest }}</label>
-          <input paperInput type="number" formControlName="countRequest" />
-        </paper-textfield>
+          @if (showPeriod()) {
+            <paper-textfield size="m">
+              <label paperLabel>{{ labels().httpPeriodMs }}</label>
+              <input paperInput type="number" formControlName="period" />
+            </paper-textfield>
+          }
+
+          <paper-textfield size="m">
+            <label paperLabel>{{ labels().httpCountRequest }}</label>
+            <input paperInput type="number" formControlName="countRequest" />
+          </paper-textfield>
+        </div>
 
         <paper-diving-line />
       </div>

@@ -1,0 +1,123 @@
+<div class="filters-editor">
+  <div class="row-actions">
+    <p class="hint" paperText size="s">{{ labels().controlFiltersTitle }}</p>
+    <button type="button" paperButton size="s" (click)="addFilter()">
+      {{ labels().scenarioAddFilter }}
+    </button>
+  </div>
+
+  <div class="filters-list">
+    @for (fCtrl of filters.controls; track $index; let fi = $index) {
+      <div class="filter-card" [formGroup]="fCtrl">
+        <div class="row-actions">
+          <paper-textfield size="s" class="filter-kind-field">
+            <paper-select-list
+              formControlName="kind"
+              [variants]="kindVariants()"
+              [labelResolver]="resolveKindLabel"
+              (change)="emitChanged()"
+            >
+              <label paperLabel>{{ labels().scenarioFilterKind }}</label>
+              <input paperInput readonly #inputList />
+            </paper-select-list>
+          </paper-textfield>
+          <button type="button" paperButton size="s" (click)="removeFilter(fi)">
+            {{ labels().removeBlock }}
+          </button>
+        </div>
+
+        @if (needsNumber(fCtrl.get('kind')?.value)) {
+          <paper-textfield size="s">
+            <label paperLabel>{{ numberLabel(fCtrl.get('kind')?.value) }}</label>
+            <input
+              paperInput
+              type="number"
+              formControlName="numberValue"
+              (input)="emitChanged()"
+            />
+          </paper-textfield>
+        }
+
+        @if (needsString(fCtrl.get('kind')?.value)) {
+          <paper-textfield size="s">
+            <label paperLabel>{{ stringLabel(fCtrl.get('kind')?.value) }}</label>
+            <input
+              paperInput
+              type="text"
+              formControlName="stringValue"
+              (input)="emitChanged()"
+            />
+          </paper-textfield>
+        }
+
+        @if (needsIndex(fCtrl.get('kind')?.value)) {
+          <paper-textfield size="s">
+            <label paperLabel>{{ labels().scFilterIndex }}</label>
+            <input
+              paperInput
+              type="number"
+              formControlName="index"
+              (input)="emitChanged()"
+            />
+          </paper-textfield>
+        }
+
+        @if (needsArrayNumbers(fCtrl.get('kind')?.value)) {
+          <div class="array-values" formArrayName="arrayNumbers">
+            @for (v of arrayNumbersOf(fi).controls; track $index; let vi = $index) {
+              <div class="array-value-row">
+                <paper-textfield size="s">
+                  <input
+                    paperInput
+                    type="number"
+                    [formControlName]="vi"
+                    (input)="emitChanged()"
+                  />
+                </paper-textfield>
+                <button
+                  type="button"
+                  paperButton
+                  size="s"
+                  (click)="removeArrayNumber(fi, vi)"
+                >
+                  {{ labels().removeBlock }}
+                </button>
+              </div>
+            }
+          </div>
+          <button type="button" paperButton size="s" (click)="addArrayNumber(fi)">
+            {{ labels().scenarioAddValue }}
+          </button>
+        }
+
+        @if (needsArrayStrings(fCtrl.get('kind')?.value)) {
+          <div class="array-values" formArrayName="arrayStrings">
+            @for (v of arrayStringsOf(fi).controls; track $index; let vi = $index) {
+              <div class="array-value-row">
+                <paper-textfield size="s">
+                  <input
+                    paperInput
+                    type="text"
+                    [formControlName]="vi"
+                    (input)="emitChanged()"
+                  />
+                </paper-textfield>
+                <button
+                  type="button"
+                  paperButton
+                  size="s"
+                  (click)="removeArrayString(fi, vi)"
+                >
+                  {{ labels().removeBlock }}
+                </button>
+              </div>
+            }
+          </div>
+          <button type="button" paperButton size="s" (click)="addArrayString(fi)">
+            {{ labels().scenarioAddValue }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>

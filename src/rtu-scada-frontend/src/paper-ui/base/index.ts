@@ -6,3 +6,6 @@ export {PaperDataList} from './data-list/data-list.component';
 export { PaperSelectList } from './select-list/select-list.component';
 export { PaperSelector } from './selector/selector.component';
 export { PaperCheckbox } from './checkbox/checkbox.directive';
+export { PaperSwitch } from './switch/switch.component';
+export { PaperLoader } from './loader/loader.component';
+export type { PaperLoaderColor } from './loader/loader.component';

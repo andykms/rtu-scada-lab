@@ -1,0 +1,10 @@
+<div class="params-view">
+  @if (formType(); as type) {
+    <ng-container
+      [ngComponentOutlet]="type"
+      [ngComponentOutletInjector]="formInjector()"
+    ></ng-container>
+  } @else {
+    <p paperText size="m">—</p>
+  }
+</div>

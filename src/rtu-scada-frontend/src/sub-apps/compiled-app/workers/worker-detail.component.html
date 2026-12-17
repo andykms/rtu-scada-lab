@@ -1,0 +1,143 @@
+<a class="back" routerLink="/compile/workers" queryParamsHandling="preserve" paperText size="s" [link]="true">
+  ← {{ labels().workers }}
+</a>
+
+@if (worker(); as w) {
+  <header class="head">
+    <div>
+      <h1 paperText size="xl">{{ w.blockName }}</h1>
+      <p class="meta" paperText size="s">ID: {{ w.blockId }} · {{ blockTypeLabel() }}</p>
+    </div>
+    <div class="head-actions">
+      <span class="badge" [class]="statusClass()" paperText size="l">{{ statusLabel() }}</span>
+      @if (showReconnect()) {
+        <button type="button" paperButton size="s" (click)="reconnect()">
+          {{ labels().compileReconnect }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <nav class="tabs">
+    @if (hasSpecialTab()) {
+      <button
+        type="button"
+        class="tab"
+        [class.tab_active]="activeTab() === 'special'"
+        (click)="setTab('special')"
+      >
+        {{ specialTitle() }}
+      </button>
+    }
+    <button
+      type="button"
+      class="tab"
+      [class.tab_active]="activeTab() === 'data'"
+      (click)="setTab('data')"
+    >
+      {{ labels().compileTabData }}
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.tab_active]="activeTab() === 'params'"
+      (click)="setTab('params')"
+    >
+      {{ labels().compileTabParams }}
+    </button>
+  </nav>
+
+  @if (activeTab() === 'special') {
+    <section class="panel">
+      @switch (w.blockType) {
+        @case (EWorkerBlockType.GRAPHS) {
+          <compiled-graphs-panel
+            [title]="w.blockName"
+            [graphBlock]="graphBlock() ?? null"
+            [events]="events()"
+          ></compiled-graphs-panel>
+        }
+        @case (EWorkerBlockType.INDICATORS) {
+          <compiled-indicators-panel
+            [value]="indicatorValue()"
+            [previousValue]="indicatorPreviousValue()"
+          ></compiled-indicators-panel>
+        }
+        @case (EWorkerBlockType.MEDIA) {
+          <compiled-media-panel [media]="mediaEvent()"></compiled-media-panel>
+        }
+        @case (EWorkerBlockType.INTERACTION) {
+          @if (interactionBlock(); as ib) {
+            <compiled-interaction-panel [block]="ib"></compiled-interaction-panel>
+          } @else {
+            <p paperText size="m">{{ labels().compileInteractionNotConfigured }}</p>
+          }
+        }
+        @case (EWorkerBlockType.CONVERTER) {
+          <compiled-converter-panel [events]="events()"></compiled-converter-panel>
+        }
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'data') {
+    <section class="panel">
+      @if (isNetwork() && resolved(); as r) {
+        @switch (w.blockType) {
+          @case (EWorkerBlockType.TCP_CLIENT) {
+            <compiled-tcp-client-panel [block]="r.block" [events]="events()"></compiled-tcp-client-panel>
+          }
+          @case (EWorkerBlockType.TCP_SERVER) {
+            <compiled-tcp-server-panel [block]="r.block" [events]="events()"></compiled-tcp-server-panel>
+          }
+          @case (EWorkerBlockType.MQTT_CLIENT) {
+            <compiled-mqtt-client-panel [block]="r.block" [events]="events()"></compiled-mqtt-client-panel>
+          }
+          @case (EWorkerBlockType.HTTP_CLIENT) {
+            <compiled-http-client-panel [block]="r.block" [events]="events()"></compiled-http-client-panel>
+          }
+          @case (EWorkerBlockType.MODBUS_TCP) {
+            <compiled-modbus-tcp-panel [block]="r.block" [events]="events()"></compiled-modbus-tcp-panel>
+          }
+          @case (EWorkerBlockType.MODBUS_RTU) {
+            <compiled-modbus-rtu-panel [block]="r.block" [events]="events()"></compiled-modbus-rtu-panel>
+          }
+          @case (EWorkerBlockType.COM) {
+            <compiled-com-panel [block]="r.block" [events]="events()"></compiled-com-panel>
+          }
+          @case (EWorkerBlockType.DATABASE) {
+            <compiled-database-panel [block]="r.block" [events]="events()"></compiled-database-panel>
+          }
+          @default {
+            <compiled-event-feed
+              [events]="events()"
+              [emptyLabel]="labels().compileNoEvents"
+            ></compiled-event-feed>
+          }
+        }
+      } @else {
+        <compiled-event-feed
+          [events]="events()"
+          [emptyLabel]="labels().compileNoEvents"
+        ></compiled-event-feed>
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'params' && resolved(); as r) {
+    <section class="panel">
+      @if (!isNetwork()) {
+        <compiled-connection-editor
+          [block]="r.block"
+          [blockType]="r.blockType"
+        ></compiled-connection-editor>
+      }
+      <compiled-worker-params
+        [block]="r.block"
+        [blockType]="r.blockType"
+      ></compiled-worker-params>
+    </section>
+  }
+} @else {
+  <p paperText size="m">{{ labels().compileNoWorkers }}</p>
+}

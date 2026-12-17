@@ -1,0 +1,95 @@
+<h1 paperText size="l">{{ labels().scenarios }}</h1>
+
+@if (state.scenarios().length === 0) {
+  <p paperText size="m">—</p>
+} @else {
+  <div class="list">
+    @for (scenario of state.scenarios(); track scenario.scenarioId) {
+      <article class="card" paperCard size="m">
+        <header class="card-head">
+          <div class="info">
+            <div class="title-row">
+              <span paperText size="m">{{ scenario.scenarioName }}</span>
+              @if (isRunning(scenario.scenarioId)) {
+                <paper-loader size="s" type="primary"></paper-loader>
+              } @else if (result(scenario.scenarioId); as run) {
+                <span
+                  class="pass-rate"
+                  paperText
+                  size="s"
+                  [attr.data-tone]="passRateTone(run)"
+                >{{ passRatePercent(run) }}%</span>
+              }
+            </div>
+            <span class="meta" paperText size="s">
+              #{{ scenario.scenarioId }} · {{ statusLabel(scenario) }}
+            </span>
+          </div>
+          @if (scenario.userCanInitiate) {
+            <button
+              type="button"
+              paperButton
+              size="s"
+              [disabled]="!canStart(scenario.userCanInitiate) || isRunning(scenario.scenarioId)"
+              (click)="start(scenario.scenarioId)"
+            >
+              {{ labels().compileStartScenario }}
+            </button>
+          }
+        </header>
+
+        @if (live(scenario.scenarioId); as liveEvent) {
+          @if (liveEvent.stepIndex != null) {
+            <p class="live" paperText size="s">
+              {{ labels().scenarioStep }} {{ liveEvent.stepIndex + 1 }}
+              @if (liveEvent.actionIndex != null) {
+                · {{ labels().scenarioActionType }}:
+                {{ actionLabel(liveEvent.actionType) }}
+                @if (liveEvent.passed === true) {
+                  · OK
+                } @else if (liveEvent.passed === false) {
+                  · FAIL
+                }
+              }
+            </p>
+          }
+        }
+
+        @if (result(scenario.scenarioId); as run) {
+          <div class="results" [class.results_fail]="!run.passed" [class.results_ok]="run.passed">
+            @for (step of run.steps; track step.stepIndex) {
+              <div class="step" [class.step_fail]="!step.passed" [class.step_ok]="step.passed">
+                <div class="step-title" paperText size="s">
+                  {{ labels().scenarioStep }} {{ step.stepIndex + 1 }}
+                  — {{ step.passed ? 'OK' : 'FAIL' }}
+                </div>
+                <ul class="actions">
+                  @for (action of step.actions; track action.actionIndex) {
+                    <li [class.action_fail]="!action.passed" [class.action_ok]="action.passed">
+                      <span paperText size="s">
+                        #{{ action.actionIndex + 1 }} {{ actionLabel(action.actionType) }}
+                        — {{ action.passed ? 'OK' : 'FAIL' }}
+                      </span>
+                      @if (action.expectedValue != null || action.actualValue != null) {
+                        <span class="detail" paperText size="s">
+                          {{ labels().compileScenarioExpected }}:
+                          {{ action.expectedValue ?? '—' }}
+                          ·
+                          {{ labels().compileScenarioActual }}:
+                          {{ action.actualValue ?? '—' }}
+                        </span>
+                      }
+                      @if (action.message) {
+                        <span class="detail detail_error" paperText size="s">{{ action.message }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+}

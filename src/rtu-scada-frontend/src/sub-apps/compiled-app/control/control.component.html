@@ -1,0 +1,60 @@
+<h1 paperText size="l">{{ labels().control }}</h1>
+
+<div class="filters">
+  <paper-textfield size="s">
+    <label paperLabel for="control-search">{{ labels().compileFilterSearch }}</label>
+    <input
+      paperInput
+      id="control-search"
+      type="search"
+      [formControl]="searchControl"
+    />
+  </paper-textfield>
+
+  <paper-textfield size="s">
+    <paper-select-list
+      [formControl]="typeControl"
+      [variants]="typeVariants()"
+      [labelResolver]="resolveTypeLabel"
+    >
+      <label paperLabel>{{ labels().compileFilterAlertType }}</label>
+      <input paperInput readonly #inputList />
+    </paper-select-list>
+  </paper-textfield>
+
+  <paper-textfield size="s">
+    <label paperLabel for="control-time-from">{{ labels().compileFilterTimeFrom }}</label>
+    <input
+      paperInput
+      id="control-time-from"
+      type="datetime-local"
+      [formControl]="timeFromControl"
+    />
+  </paper-textfield>
+
+  <paper-textfield size="s">
+    <label paperLabel for="control-time-to">{{ labels().compileFilterTimeTo }}</label>
+    <input
+      paperInput
+      id="control-time-to"
+      type="datetime-local"
+      [formControl]="timeToControl"
+    />
+  </paper-textfield>
+</div>
+
+@if (filteredAlerts().length === 0) {
+  <p paperText size="m">{{ labels().compileNoAlerts }}</p>
+} @else {
+  <div class="stack">
+    @for (alert of filteredAlerts(); track alert.id) {
+      <div #alertCard [attr.data-alert-id]="alert.id" class="alert-item">
+        @if (alert.kind === 'emergency') {
+          <compiled-control-crash [alert]="alert"></compiled-control-crash>
+        } @else {
+          <compiled-control-warning [alert]="alert"></compiled-control-warning>
+        }
+      </div>
+    }
+  </div>
+}

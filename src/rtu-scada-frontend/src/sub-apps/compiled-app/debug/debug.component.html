@@ -1,0 +1,5 @@
+<h1 paperText size="l">{{ labels().debug }}</h1>
+<compiled-event-feed
+  [events]="state.debugEvents()"
+  [emptyLabel]="labels().compileNoEvents"
+></compiled-event-feed>

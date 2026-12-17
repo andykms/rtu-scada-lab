@@ -1,4 +1,4 @@
-<div class="bar">
+<div class="bar" paperFadeOut fadeOutClass="fade-out">
   <span
     class="option"
     paperText
@@ -8,6 +8,7 @@
     {{ labels().file }}
     <paper-selector
       [variants]="fileOptions()"
+      [icons]="['new-file', 'open-file', 'save-file', 'save-file-as', 'block']"
       [open]="openedFileOptions()"
       size="s"
       (close)="openedFileOptions.set(false)"
@@ -23,9 +24,11 @@
     {{ labels().settings }}
     <paper-selector
       [variants]="settingsOptions()"
+      [icons]="['language', 'theme', 'settings']"
       [open]="openedSettingsOptions()"
       size="s"
       (close)="openedSettingsOptions.set(false)"
+      (selected)="onSettingsOptions($event)"
     ></paper-selector>
   </span>
   <span
@@ -51,6 +54,7 @@
     {{ labels().exit }}
     <paper-selector
       [variants]="exitOptions()"
+      [icons]="['home', 'exit']"
       [open]="openedExitOptions()"
       size="s"
       (close)="openedExitOptions.set(false)"

@@ -7,5 +7,8 @@ export enum EAppErrorCodes {
     NotReleased,
     AppRuntime,
     WrongProjectId,
-    ProjectNotOpened
+    ProjectNotOpened,
+    NetworkConnectionFailed,
+    ClientTeminatedConnection, 
+    PortAlreadyUsed
 }   

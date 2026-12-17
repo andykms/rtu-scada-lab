@@ -1,0 +1,46 @@
+<div class="bar">
+  <div class="bar-actions">
+    <button
+      type="button"
+      paperButton
+      size="s"
+      [disabled]="!state.canStart()"
+      (click)="start()"
+    >
+      {{ labels().compileStart }}
+    </button>
+    <button
+      type="button"
+      paperButton
+      size="s"
+      [disabled]="!state.canStop()"
+      (click)="stop()"
+    >
+      {{ labels().compileStop }}
+    </button>
+    @if (state.isDemoMode()) {
+      <button type="button" paperButton size="s" (click)="exitDemo()">
+        {{ labels().compileExitDemo }}
+      </button>
+    }
+  </div>
+
+  <div class="bar-meta">
+    @if (state.isDemoMode()) {
+      <span class="demo-badge" paperText size="s">{{ labels().compileDemoMode }}</span>
+    }
+    <span paperText size="s">
+      {{ labels().compileRuntime }}: {{ state.elapsedLabel() }}
+    </span>
+    <span class="run-state" paperText size="s">{{ state.runState() }}</span>
+  </div>
+</div>
+
+@if (state.errorBanner()) {
+  <div class="error-banner" role="alert">
+    <span paperText size="s">{{ state.errorBanner() }}</span>
+    <button type="button" class="error-dismiss" (click)="dismissError()" aria-label="dismiss">
+      ×
+    </button>
+  </div>
+}

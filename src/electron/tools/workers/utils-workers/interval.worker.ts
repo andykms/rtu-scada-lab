@@ -4,7 +4,7 @@ export enum EIntervalWorkerStatus {
   DESTROY,
 }
 
-export abstract class IntervalWorker {
+export abstract class ACIntervalWorker {
   private timer: NodeJS.Timeout | null = null;
   protected status: EIntervalWorkerStatus = EIntervalWorkerStatus.DESTROY;
   private action: (()=> void) | null = null;

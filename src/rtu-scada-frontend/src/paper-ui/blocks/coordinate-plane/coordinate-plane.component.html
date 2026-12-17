@@ -1,0 +1,16 @@
+<paper-resizable-frame [defaultHeight]="280" [resetLabel]="resetLabel()">
+  <div
+    class="plane-wrap"
+    [class.plane-wrap_panning]="panning()"
+    (wheel)="onWheel($event)"
+  >
+    <paper-zoom-toolbar
+      [isZoomed]="isZoomed()"
+      [resetLabel]="resetZoomLabel()"
+      (zoomIn)="zoomIn()"
+      (zoomOut)="zoomOut()"
+      (resetZoom)="resetZoom()"
+    ></paper-zoom-toolbar>
+    <canvas #canvas></canvas>
+  </div>
+</paper-resizable-frame>

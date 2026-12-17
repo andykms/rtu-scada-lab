@@ -1,0 +1,56 @@
+<article
+  class="card card_warning"
+  [class.card_compact]="compact()"
+  [attr.data-alert-id]="alert().id"
+>
+  <header class="head">
+    <div class="head-main">
+      <span class="badge" paperText size="s">{{ labels().compileWarnings }}</span>
+      <h3 paperText size="m">
+        {{ alert().workerName }}
+        <span class="id">ID: {{ alert().workerId }}</span>
+      </h3>
+    </div>
+    <time paperText size="s">
+      {{ alert().timestamp | date: (compact() ? 'HH:mm:ss' : 'dd.MM.yyyy HH:mm:ss') }}
+    </time>
+  </header>
+
+  @if (alert().message) {
+    <p class="message" paperText size="s">{{ alert().message }}</p>
+  }
+
+  <div class="details">
+    <section class="block">
+      <h4 paperText size="s">{{ labels().compileAlertData }}</h4>
+      <p paperText size="s">{{ labels().compileAlertDataType }}: {{ typeLabel() }}</p>
+      <pre class="value" paperText size="s">{{ dataPreview() }}</pre>
+    </section>
+
+    <section class="block">
+      <h4 paperText size="s">{{ labels().compileAlertFilters }}</h4>
+      @if (filterLines().length === 0) {
+        <p paperText size="s">—</p>
+      } @else {
+        <ul>
+          @for (line of filterLines(); track line) {
+            <li paperText size="s">{{ line }}</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="block">
+      <h4 paperText size="s">{{ labels().compileAlertRules }}</h4>
+      @if (ruleLines().length === 0) {
+        <p paperText size="s">—</p>
+      } @else {
+        <ul>
+          @for (line of ruleLines(); track line) {
+            <li paperText size="s">{{ line }}</li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</article>

@@ -1,0 +1,22 @@
+<section class="collapse" [class.collapse_open]="expanded()">
+  <button
+    type="button"
+    class="collapse__toggle"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  >
+    <span paperText size="s">{{ title() }}</span>
+    <paper-icon
+      class="collapse__icon"
+      [icon]="expanded() ? paperIcons.ARROW_UP : paperIcons.ARROW_DOWN"
+      size="s"
+      [primary]="false"
+    ></paper-icon>
+  </button>
+
+  @if (expanded()) {
+    <div class="collapse__body">
+      <ng-content></ng-content>
+    </div>
+  }
+</section>

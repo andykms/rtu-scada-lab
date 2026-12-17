@@ -19,6 +19,9 @@ import type { IMqttClientBlock } from '../../../../electron/types/blocks/network
 import type { ITcpClientBlock } from '../../../../electron/types/blocks/network-blocks/tcp-client/tcp-client.type';
 import type { ITcpServerBlock } from '../../../../electron/types/blocks/network-blocks/tcp-server/tcp-server.type';
 import type { IProjectFile } from '../../../../electron/types/project/project-file/project-file.type';
+import type { IControlServiceConfig } from '../../../../electron/types/services/control/control-service.type';
+import type { ILoggerServiceConfig } from '../../../../electron/types/services/logger/logger-service.type';
+import type { IScenario } from '../../../../electron/types/scanarios/scenario.type';
 import { ElectronAPIService } from '../electron-api/electron-api.service';
 import { RecentProjectsService } from '../recent-projects/recent-projects.service';
 import { IProjectBlockInfo } from './project-block-info.type';
@@ -550,6 +553,55 @@ export class ProjectService {
         outputBlocks,
       ),
     );
+  }
+
+  setLoggerService(config: ILoggerServiceConfig | null): Observable<IProjectFile> {
+    return this.callCreate((projectId) =>
+      this.electronApi.setLoggerService(projectId, config),
+    );
+  }
+
+  setControlService(config: IControlServiceConfig | null): Observable<IProjectFile> {
+    return this.callCreate((projectId) =>
+      this.electronApi.setControlService(projectId, config),
+    );
+  }
+
+  setScenario(scenario: IScenario): Observable<IProjectFile> {
+    return this.callCreate((projectId) =>
+      this.electronApi.setScenario(projectId, scenario),
+    );
+  }
+
+  deleteScenario(scenarioId: number): Observable<IProjectFile> {
+    return this.callCreate((projectId) =>
+      this.electronApi.deleteScenario(projectId, scenarioId),
+    );
+  }
+
+  listScenarios(): IScenario[] {
+    return [...(this.projectFile()?.projectData.scenarios ?? [])];
+  }
+
+  nextScenarioId(): number {
+    const ids = this.listScenarios().map((s) => s.scenarioId);
+    return ids.length ? Math.max(...ids) + 1 : 1;
+  }
+
+  isLoggerConfigured(): boolean {
+    return this.projectFile()?.projectData.services?.logger != null;
+  }
+
+  isControlConfigured(): boolean {
+    return this.projectFile()?.projectData.services?.control != null;
+  }
+
+  getLoggerService(): ILoggerServiceConfig | null {
+    return this.projectFile()?.projectData.services?.logger ?? null;
+  }
+
+  getControlService(): IControlServiceConfig | null {
+    return this.projectFile()?.projectData.services?.control ?? null;
   }
 
   connectBlocks(fromBlockId: number, toBlockId: number): Observable<IProjectFile> {

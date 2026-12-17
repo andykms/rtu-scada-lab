@@ -164,3 +164,8 @@ body::-webkit-scrollbar-track {
   border-radius: 0;
   z-index: -1;
 }
+
+
+.fade-out {
+  animation: fadeOut 0.7s var(--fade-cubic-bezier);
+}

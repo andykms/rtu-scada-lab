@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.chart-wrap {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-wrap_panning canvas {
+  cursor: grabbing;
+}
+
+canvas {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.x-scroll {
+  flex: 0 0 auto;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0 8px 4px;
+  box-sizing: border-box;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}

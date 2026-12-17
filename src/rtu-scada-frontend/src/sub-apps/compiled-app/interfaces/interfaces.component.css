@@ -1,0 +1,139 @@
+h1 {
+  margin: 0 0 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block-end: 20px;
+  align-items: flex-end;
+}
+
+.filters paper-textfield {
+  min-inline-size: 200px;
+  flex: 1 1 200px;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  padding-block-end: 24px;
+  margin-block-end: 24px;
+}
+
+.section:not(:last-child) {
+  border-block-end: 1px solid var(--divider-color);
+}
+
+.section-title {
+  margin: 0 0 16px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.grid_indicators {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.grid_interaction {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid_full {
+  grid-template-columns: 1fr;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-block-size: 220px;
+}
+
+.card_full {
+  inline-size: 100%;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+h3,
+.meta {
+  margin: 0;
+}
+
+.meta {
+  opacity: 0.65;
+  margin-top: 4px;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-ready {
+  background: color-mix(in srgb, #2ecc71 22%, transparent);
+}
+.status-processes {
+  background: color-mix(in srgb, var(--primary-color) 22%, transparent);
+}
+.status-crash {
+  background: color-mix(in srgb, #c0392b 28%, transparent);
+}
+.status-init {
+  background: color-mix(in srgb, #f1c40f 28%, transparent);
+}
+.status-stopped {
+  background: color-mix(in srgb, #7f8c8d 22%, transparent);
+}
+
+.preview {
+  flex: 1;
+  min-block-size: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview_full {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.preview_full compiled-graphs-panel,
+.preview_full compiled-media-panel {
+  inline-size: 100%;
+}
+
+.preview_interaction {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.preview_interaction compiled-interaction-panel {
+  inline-size: 100%;
+}
+
+.card-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .grid_interaction {
+    grid-template-columns: 1fr;
+  }
+}

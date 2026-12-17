@@ -10,7 +10,10 @@
     "build:electron": "tsc -p tsconfig.electron.json",
     "electron:dev": "npm run build:electron && concurrently -k -s first \"npm run start --prefix src/rtu-scada-frontend\" \"wait-on http://localhost:4200 && cross-env ELECTRON_START_URL=http://localhost:4200 electron dist/electron/main.js\"",
     "electron:watch": "nodemon --watch src/electron --ext ts --exec \"npm run build:electron && npm run electron:dev\"",
-    "electron:prod": "npm run build --prefix src/rtu-scada-frontend -- --configuration production --base-href ./ && npm run build:electron && electron-builder"
+    "electron:prod": "npm run build --prefix src/rtu-scada-frontend -- --configuration production --base-href ./ && npm run build:electron && electron-builder",
+    "test:create-sqlite": "node test/create-sqlite.js",
+    "test:read-sqlite": "node test/read-sqlite.js",
+    "test:predict-server": "node test/predict-temperature-server.js"
   },
   "build": {
     "appId": "com.rtuscada.lab",
@@ -59,14 +62,26 @@
   },
   "homepage": "https://github.com/andykms/rtu-scada-lab#readme",
   "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.2",
+    "@types/pg": "8.23.1",
     "concurrently": "^9.1.0",
     "cross-env": "^7.0.3",
     "electron": "^43.4.0",
     "electron-builder": "^25.1.8",
+    "express": "^5.3.0",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2",
     "wait-on": "^8.0.1"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.0.3",
+    "modbus-serial": "8.0.25",
+    "mqtt": "5.16.1",
+    "mysql2": "3.24.6",
+    "pg": "8.23.1",
+    "serialport": "13.0.0"
   }
 }

@@ -1,0 +1,10 @@
+.logger-form .group-block {
+  margin-block-end: 10px;
+}
+
+.logger-form .priorities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-block-end: 12px;
+}

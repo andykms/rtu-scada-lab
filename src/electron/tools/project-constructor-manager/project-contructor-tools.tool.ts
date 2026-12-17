@@ -46,6 +46,22 @@ export abstract class ProjectContructorTools {
     if (!this.currProjectState.projectData.scene.nodePositions) {
       this.currProjectState.projectData.scene.nodePositions = {};
     }
+    if (!this.currProjectState.projectData.services) {
+      this.currProjectState.projectData.services = {
+        logger: null,
+        control: null,
+      };
+    } else {
+      if (this.currProjectState.projectData.services.logger === undefined) {
+        this.currProjectState.projectData.services.logger = null;
+      }
+      if (this.currProjectState.projectData.services.control === undefined) {
+        this.currProjectState.projectData.services.control = null;
+      }
+    }
+    if (!this.currProjectState.projectData.scenarios) {
+      this.currProjectState.projectData.scenarios = [];
+    }
     this.refreshBlockCatalogKeys();
   }
 
@@ -85,6 +101,11 @@ export abstract class ProjectContructorTools {
         scene: {
           nodePositions: {},
         },
+        services: {
+          logger: null,
+          control: null,
+        },
+        scenarios: [],
       },
     };
     return project;

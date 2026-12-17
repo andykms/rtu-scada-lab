@@ -13,10 +13,10 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    box-shadow: inset 0 0 4px 3px var(--box-shadow-color);
-    max-block-size: 265px;
-    overflow-y: auto;
+    block-size: max-content;
     animation: fadeIn 0.3s ease-in-out;
+    backdrop-filter: blur(40px);
+    border: 1px solid var(--divider-color);
 }
 
 .variant {

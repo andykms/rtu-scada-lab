@@ -10,7 +10,7 @@
 .list {
     padding-block-start: 61px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(500px, 700px));
     gap: 23px;
     margin-block-end: 100px;
 }

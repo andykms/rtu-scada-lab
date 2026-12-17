@@ -12,5 +12,6 @@ export enum EWorkerBlockType {
     MEDIA = 'media',
     INDICATORS = 'indicators',
     GRAPHS = 'graphs',
-    CONVERTER = 'converter'
+    CONVERTER = 'converter',
+    INTERACTION = 'interaction'
 }

@@ -47,27 +47,29 @@
         <paper-diving-line />
       </div>
 
-      <paper-textfield size="m">
-        <paper-select-list
-          formControlName="typeRequestData"
-          [variants]="requestTypeVariants"
-          [labelResolver]="resolveDataTypeLabel"
-        >
-          <label paperLabel>{{ labels().typeRequestData }}</label>
-          <input paperInput readonly #inputList />
-        </paper-select-list>
-      </paper-textfield>
+      <div class="form-fields-row">
+        <paper-textfield size="m">
+          <paper-select-list
+            formControlName="typeRequestData"
+            [variants]="requestTypeVariants"
+            [labelResolver]="resolveDataTypeLabel"
+          >
+            <label paperLabel>{{ labels().typeRequestData }}</label>
+            <input paperInput readonly #inputList />
+          </paper-select-list>
+        </paper-textfield>
 
-      <paper-textfield size="m">
-        <paper-select-list
-          formControlName="typeResponseData"
-          [variants]="responseTypeVariants"
-          [labelResolver]="resolveDataTypeLabel"
-        >
-          <label paperLabel>{{ labels().typeResponseData }}</label>
-          <input paperInput readonly #inputList />
-        </paper-select-list>
-      </paper-textfield>
+        <paper-textfield size="m">
+          <paper-select-list
+            formControlName="typeResponseData"
+            [variants]="responseTypeVariants"
+            [labelResolver]="resolveDataTypeLabel"
+          >
+            <label paperLabel>{{ labels().typeResponseData }}</label>
+            <input paperInput readonly #inputList />
+          </paper-select-list>
+        </paper-textfield>
+      </div>
 
       <div class="flags-container">
         <paper-diving-line />

@@ -5,23 +5,23 @@
 .textfield {
     position: relative;
     border: 1px solid var(--border-color);
-    background: var(--textfield-color);
-    box-shadow: inset 0 0 2px 1px rgba(0, 0, 0, 0.25);
+    background: inherit;
+    box-shadow: inset 0 1px 1px 0 rgba(0, 0, 0, 0.1);
 }
 
 :host:has(.textfield_xs, .textfield_s), .textfield_xs, .textfield_s  {
     font-size: var(--font-size-m);
-    border-radius: 7px;
+    border-radius: 8px;
 }
 
 :host:has(.textfield_m), .textfield_m {
     font-size: var(--font-size-l);
-    border-radius: 11px;
+    border-radius: 13px;
 }
 
 :host:has(.textfield_l, .textfield_xl), .textfield_l, .textfield_xl {
     font-size: var(--font-size-xl);
-    border-radius: 17px;
+    border-radius: 18px;
 }
 
 .textfield ::ng-deep label {
@@ -55,23 +55,22 @@
 }
 
 .textfield_xs ::ng-deep input, .textfield_s ::ng-deep input, .textfield_xs ::ng-deep textarea, .textfield_s ::ng-deep textarea {
-    block-size: 30px;
+    block-size: 26px;
     padding: 5px 0 1px 16px;
 }
 
 .textfield_m ::ng-deep input, .textfield_m ::ng-deep textarea {
-    block-size: 50px;
+    block-size: 46px;
     padding: 12px 18px;
 }
 
 .textfield_l ::ng-deep input, .textfield_xl ::ng-deep input, .textfield_l ::ng-deep textarea, .textfield_xl ::ng-deep textarea {
-    block-size: 60px;
+    block-size: 56px;
     padding: 12px 18px;
 }
 
 .textfield_xs, .textfield_s ::ng-deep .data-list {
     font-size: var(--font-size-m);
-    max-block-size: 147px;
     border-top-left-radius: 11px;
     border-top-right-radius: 11px;
     border-bottom-left-radius: 14px;
@@ -84,7 +83,6 @@
 
 .textfield_m ::ng-deep .data-list {
     font-size: var(--font-size-l);
-    max-block-size: 173px;
     border-top-left-radius: 11px;
     border-top-right-radius: 11px;
     border-bottom-left-radius: 18px;
@@ -97,7 +95,6 @@
 
 .textfield_l >::ng-deep > .data-list {
     font-size: var(--font-size-xl); 
-    max-block-size: 267px;
     border-top-left-radius: 11px;
     border-top-right-radius: 11px;
     border-bottom-left-radius: 22px;
@@ -106,7 +103,6 @@
 
 .textfield_xl >::ng-deep > .data-list {
     font-size: var(--font-size-xl); 
-    max-block-size: 267px;
     border-top-left-radius: 11px;
     border-top-right-radius: 11px;
     border-bottom-left-radius: 22px;

@@ -6,6 +6,9 @@
         (click)="selectVariant(variant)"
         [class]="`variant ${$index % 2 !== 0 ? 'variant-odd' : 'variant-even'}`"
       >
+      @if(icons()[$index]) {
+        <paper-icon [size]="size()" [primary]="false"[icon]="icons()[$index]!"></paper-icon> 
+      }
         <span paperText [size]="size()">{{ variant }}</span>
       </button>
     }

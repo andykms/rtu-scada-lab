@@ -214,55 +214,54 @@
         </div>
       </div>
 
-      <div paperCard>
-      <paper-textfield size="m">
-        <paper-select-list
-          formControlName="typeRequestData"
-          [variants]="requestTypeVariants"
-          [labelResolver]="resolveDataTypeLabel"
-        >
-          <label paperLabel>{{ labels().typeRequestData }}</label>
-          <input paperInput readonly #inputList />
-        </paper-select-list>
-      </paper-textfield>
-
-      <paper-textfield size="m">
-        <paper-select-list
-          formControlName="timeRequestOption"
-          [variants]="timeOptionVariants"
-          [labelResolver]="resolveTimeOptionLabel"
-        >
-          <label paperLabel>{{ labels().httpWhenSend }}</label>
-          <input paperInput readonly #inputList />
-        </paper-select-list>
-      </paper-textfield>
-
-      @if (showCountMode()) {
+      <div class="form-fields-row" paperCard>
         <paper-textfield size="m">
           <paper-select-list
-            formControlName="countMode"
-            [variants]="countModeVariants"
-            [labelResolver]="resolveCountModeLabel"
+            formControlName="typeRequestData"
+            [variants]="requestTypeVariants"
+            [labelResolver]="resolveDataTypeLabel"
           >
-            <label paperLabel>{{ labels().httpCountMode }}</label>
+            <label paperLabel>{{ labels().typeRequestData }}</label>
             <input paperInput readonly #inputList />
           </paper-select-list>
         </paper-textfield>
-        @if (countMode() === 'count') {
+
+        <paper-textfield size="m">
+          <paper-select-list
+            formControlName="timeRequestOption"
+            [variants]="timeOptionVariants"
+            [labelResolver]="resolveTimeOptionLabel"
+          >
+            <label paperLabel>{{ labels().httpWhenSend }}</label>
+            <input paperInput readonly #inputList />
+          </paper-select-list>
+        </paper-textfield>
+
+        @if (showCountMode()) {
           <paper-textfield size="m">
-            <label paperLabel>{{ labels().httpCountRequest }}</label>
-            <input paperInput type="number" formControlName="countRequest" />
+            <paper-select-list
+              formControlName="countMode"
+              [variants]="countModeVariants"
+              [labelResolver]="resolveCountModeLabel"
+            >
+              <label paperLabel>{{ labels().httpCountMode }}</label>
+              <input paperInput readonly #inputList />
+            </paper-select-list>
+          </paper-textfield>
+          @if (countMode() === 'count') {
+            <paper-textfield size="m">
+              <label paperLabel>{{ labels().httpCountRequest }}</label>
+              <input paperInput type="number" formControlName="countRequest" />
+            </paper-textfield>
+          }
+        }
+
+        @if (showPeriod()) {
+          <paper-textfield size="m">
+            <label paperLabel>{{ labels().httpPeriodMs }}</label>
+            <input paperInput type="number" formControlName="period" />
           </paper-textfield>
         }
-      }
-
-      @if (showPeriod()) {
-        <paper-textfield size="m">
-          <label paperLabel>{{ labels().httpPeriodMs }}</label>
-          <input paperInput type="number" formControlName="period" />
-        </paper-textfield>
-      }
-
       </div>
 
       <div class="response-section" paperCard>

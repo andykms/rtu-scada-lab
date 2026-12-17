@@ -1,0 +1,77 @@
+.interaction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.interaction paper-coordinate-plane {
+  flex: 1 1 100%;
+}
+
+.toggle-row,
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plane-head {
+  flex: 1 1 100%;
+}
+
+.plane-inputs {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.plane-inputs paper-textfield {
+  flex: 1 1 140px;
+  min-inline-size: 120px;
+}
+
+.plane-inputs [paperInput] {
+  min-inline-size: 0;
+}
+
+.hint {
+  opacity: 0.7;
+}
+
+.slider {
+  flex: 1 1 270px;
+  accent-color: var(--primary-color);
+}
+
+.error,
+.ok {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.ok {
+  color: #27ae60;
+}
+[paperInput] {
+  min-inline-size: 270px;
+}
+
+.input-number {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.input-number-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

@@ -1,0 +1,18 @@
+.indicator {
+  padding: 24px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicator-value {
+  line-height: 1;
+}
+
+.indicator-trend {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}

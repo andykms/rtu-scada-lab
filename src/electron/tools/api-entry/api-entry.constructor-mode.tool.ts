@@ -12,16 +12,55 @@ import { IMqttClientBlock } from "../../types/blocks/network-blocks/mqtt-client/
 import { ITcpClientBlock } from "../../types/blocks/network-blocks/tcp-client/tcp-client.type";
 import { ITcpServerBlock } from "../../types/blocks/network-blocks/tcp-server/tcp-server.type";
 import { IProjectFile } from "../../types/project/project-file/project-file.type";
+import { IControlServiceConfig } from "../../types/services/control/control-service.type";
+import { ILoggerServiceConfig } from "../../types/services/logger/logger-service.type";
+import { IScenario } from "../../types/scanarios/scenario.type";
+import { EAppErrorCodes } from "../../classes/app-error/app-error-codes";
+import { AppError } from "../../classes/app-error/app-error.class";
 import { FileManager } from "../file-manager/file-manager.tool";
 import { ProjectConstructorManager } from "../project-constructor-manager/project-constructor-manager.tool";
 import { SettingsManager } from "../settings-manager/settings-manager.tool";
+import { ApiEntryCompiledModeTool } from "./api-entry.compiled-mode.tool";
 
 export class ApiEntryConstructorMode {
+  private demoApi: ApiEntryCompiledModeTool | null = null;
+
   constructor(
     private readonly settings: SettingsManager,
     private readonly fileManager: FileManager,
     private readonly projectContructorManager: ProjectConstructorManager,
+    private readonly createCompiledRuntime: (
+      project: IProjectFile,
+    ) => ApiEntryCompiledModeTool,
   ) {}
+
+  /**
+   * Демо режима эксплуатации из конструктора.
+   * Поднимает runtime по переданному проекту без записи в settings.json.
+   */
+  openDemoMode(project: IProjectFile): void {
+    if (!project?.projectData?.blocks) {
+      throw new AppError(
+        "Нельзя открыть демо: передан некорректный проект",
+        EAppErrorCodes.NotFullConfigurations,
+      );
+    }
+    this.closeDemoMode();
+    this.demoApi = this.createCompiledRuntime(project);
+  }
+
+  /** Выход из демо: останавливает workers и освобождает runtime. */
+  closeDemoMode(): void {
+    if (!this.demoApi) {
+      return;
+    }
+    this.demoApi.dispose();
+    this.demoApi = null;
+  }
+
+  getDemoApi(): ApiEntryCompiledModeTool | null {
+    return this.demoApi;
+  }
 
   async openProjectFile(filePath: string): Promise<IProjectFile> {
     const projectFile = await this.fileManager.openProjectFile(filePath);
@@ -235,6 +274,38 @@ export class ApiEntryConstructorMode {
       inputBlocks,
       outputBlocks,
     );
+    return this.projectContructorManager.currProjectState;
+  }
+
+  async setLoggerService(
+    projectId: number,
+    data: ILoggerServiceConfig | null,
+  ): Promise<IProjectFile> {
+    await this.projectContructorManager.setLoggerService(projectId, data);
+    return this.projectContructorManager.currProjectState;
+  }
+
+  async setControlService(
+    projectId: number,
+    data: IControlServiceConfig | null,
+  ): Promise<IProjectFile> {
+    await this.projectContructorManager.setControlService(projectId, data);
+    return this.projectContructorManager.currProjectState;
+  }
+
+  async setScenario(
+    projectId: number,
+    data: IScenario,
+  ): Promise<IProjectFile> {
+    await this.projectContructorManager.setScenario(projectId, data);
+    return this.projectContructorManager.currProjectState;
+  }
+
+  async deleteScenario(
+    projectId: number,
+    scenarioId: number,
+  ): Promise<IProjectFile> {
+    await this.projectContructorManager.deleteScenario(projectId, scenarioId);
     return this.projectContructorManager.currProjectState;
   }
 

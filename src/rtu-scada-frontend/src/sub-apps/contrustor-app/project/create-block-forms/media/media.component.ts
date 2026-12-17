@@ -146,13 +146,13 @@ export class MediaComponent extends LanguageProvider {
     }
     const block = this.projectService.listBlocks().find((item) => item.blockId === value);
     if (!block) {
-      return `#${value}`;
+      return `ID: ${value}`;
     }
     const typeKey = dataTypeLabelKey(block.typeResponseData);
     const typeLabel = typeKey
       ? (this.labels() as Record<string, string>)[typeKey] ?? ''
       : '';
-    return `${block.blockName} (#${block.blockId})${typeLabel ? ` · ${typeLabel}` : ''}`;
+    return `${block.blockName} (ID: ${block.blockId})${typeLabel ? ` · ${typeLabel}` : ''}`;
   };
 
   constructor() {

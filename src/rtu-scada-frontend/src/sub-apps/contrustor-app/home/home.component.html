@@ -22,7 +22,7 @@
   (onSecondaryAction)="closeCreateProjectModal()"
   (onMainAction)="submitCreateProject()"
 >
-  <form (ngSubmit)="submitCreateProject()">
+  <form (ngSubmit)="submitCreateProject()" (submit)="$event.preventDefault()">
     <paper-textfield size="m">
       <label paperLabel for="project-name">{{ labels().projectName }}</label>
       <input

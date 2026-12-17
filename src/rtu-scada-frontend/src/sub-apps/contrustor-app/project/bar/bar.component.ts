@@ -12,6 +12,8 @@ import { PaperText } from '../../../../paper-ui/base/text/text.directive';
 import { PaperSelector } from '../../../../paper-ui/base/selector/selector.component';
 import { LanguageProvider } from '../../../../libraries/language/language.directive';
 import { ProjectService } from '../../../../libraries/project/project.service';
+import { ElectronAPIService } from '../../../../libraries/electron-api/electron-api.service';
+import { CompiledAppStateService } from '../../../../libraries/compiled-app-state/compiled-app-state.service';
 import {
   CreateProjectDialogComponent,
   DialogService,
@@ -21,18 +23,21 @@ import {
   type TUnsavedChangesResult,
 } from '../../../../libraries/dialog';
 import type { IProjectFile } from '../../../../../../electron/types/project/project-file/project-file.type';
+import { PaperFadeOutDirective } from '../../../../paper-ui/tools/fade-out.directive';
 
 @Component({
   selector: 'constructor-app-project-bar',
   templateUrl: './bar.component.html',
   styleUrls: ['./bar.component.css'],
-  imports: [PaperText, PaperSelector],
+  imports: [PaperText, PaperFadeOutDirective, PaperSelector],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConstructorAppProjectBarComponent extends LanguageProvider {
   readonly router = inject(Router);
   private readonly projectService = inject(ProjectService);
   private readonly dialogService = inject(DialogService);
+  private readonly electronApi = inject(ElectronAPIService);
+  private readonly compiledState = inject(CompiledAppStateService);
 
   readonly openedFileOptions = signal<boolean>(false);
   readonly openedSettingsOptions = signal<boolean>(false);
@@ -86,7 +91,15 @@ export class ConstructorAppProjectBarComponent extends LanguageProvider {
     }
     if (option === labels.open) {
       this.openProject();
+      return;
     }
+    if (option === labels.compileOpenDemo) {
+      this.openDemo();
+    }
+  };
+
+  readonly onSettingsOptions = (_option: string) => {
+    this.openProjectSettings();
   };
 
   readonly onExitOptions = (option: string) => {
@@ -100,13 +113,13 @@ export class ConstructorAppProjectBarComponent extends LanguageProvider {
     this.labels().open,
     this.labels().save,
     this.labels().saveAs,
+    this.labels().compileOpenDemo,
   ]);
 
   readonly settingsOptions = computed(() => [
     this.labels().language,
     this.labels().theme,
-    this.labels().about,
-    this.labels().settings,
+    `${this.labels().settings}...`,
   ]);
 
   readonly documentationOptions = computed(() => [
@@ -184,6 +197,30 @@ export class ConstructorAppProjectBarComponent extends LanguageProvider {
       return;
     }
     void this.router.navigate(['/constructor', 'project', file.projectId]);
+  }
+
+  private openProjectSettings(): void {
+    const projectId = this.projectService.projectId();
+    if (projectId == null) {
+      return;
+    }
+    void this.router.navigate(['/constructor', 'project', projectId, 'settings']);
+  }
+
+  private openDemo(): void {
+    const project = this.projectService.projectFile();
+    if (!project) {
+      return;
+    }
+    this.electronApi.openDemoMode(project).subscribe({
+      next: () => {
+        this.compiledState.setDemoMode(true, project.projectId);
+        void this.router.navigate(['/compile', 'home'], {
+          queryParams: { demo: 1, projectId: project.projectId },
+        });
+      },
+      error: () => undefined,
+    });
   }
 
   private goHome(): void {

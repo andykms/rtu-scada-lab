@@ -1,6 +1,34 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const electron_1 = require("electron");
+/**
+ * Channel names inlined for sandboxed preload (no relative `require` allowed).
+ * Keep in sync with `ECompiledFrontendIpcChannel`.
+ */
+const COMPILED_IPC = {
+    STATUS: "compiled:status",
+    DEBUG: "compiled:debug",
+    CONTROL: "compiled:control",
+    TCP_SERVER: "compiled:tcp-server",
+    TCP_CLIENT: "compiled:tcp-client",
+    MQTT_CLIENT: "compiled:mqtt-client",
+    COM: "compiled:com",
+    DATABASE: "compiled:database",
+    HTTP_CLIENT: "compiled:http-client",
+    MODBUS_TCP: "compiled:modbus-tcp",
+    MODBUS_RTU: "compiled:modbus-rtu",
+    CONVERTER: "compiled:converter",
+    INDICATORS: "compiled:indicators",
+    GRAPHS: "compiled:graphs",
+    MEDIA: "compiled:media",
+    INTERACTION: "compiled:interaction",
+    SCENARIO: "compiled:scenario",
+};
+function subscribeCompiledChannel(channel, callback) {
+    const handler = (_event, payload) => callback(payload);
+    electron_1.ipcRenderer.on(channel, handler);
+    return () => electron_1.ipcRenderer.removeListener(channel, handler);
+}
 electron_1.contextBridge.exposeInMainWorld("electronAPI", {
     getAppMode: () => electron_1.ipcRenderer.invoke("getAppMode"),
     openProjectFile: (filePath) => electron_1.ipcRenderer.invoke("openProjectFile", filePath),
@@ -19,13 +47,63 @@ electron_1.contextBridge.exposeInMainWorld("electronAPI", {
     setIndicatorsBlock: (projectId, data, inputBlocks, outputBlocks) => electron_1.ipcRenderer.invoke("setIndicatorsBlock", projectId, data, inputBlocks, outputBlocks),
     setMediaBlock: (projectId, data, inputBlocks, outputBlocks) => electron_1.ipcRenderer.invoke("setMediaBlock", projectId, data, inputBlocks, outputBlocks),
     setInteractionBlock: (projectId, data, inputBlocks, outputBlocks) => electron_1.ipcRenderer.invoke("setInteractionBlock", projectId, data, inputBlocks, outputBlocks),
+    setLoggerService: (projectId, data) => electron_1.ipcRenderer.invoke("setLoggerService", projectId, data),
+    setControlService: (projectId, data) => electron_1.ipcRenderer.invoke("setControlService", projectId, data),
+    setScenario: (projectId, data) => electron_1.ipcRenderer.invoke("setScenario", projectId, data),
+    deleteScenario: (projectId, scenarioId) => electron_1.ipcRenderer.invoke("deleteScenario", projectId, scenarioId),
     connectBlocks: (projectId, fromBlockId, toBlockId) => electron_1.ipcRenderer.invoke("connectBlocks", projectId, fromBlockId, toBlockId),
     disconnectBlocks: (projectId, fromBlockId, toBlockId) => electron_1.ipcRenderer.invoke("disconnectBlocks", projectId, fromBlockId, toBlockId),
     deleteBlocks: (projectId, blockIds) => electron_1.ipcRenderer.invoke("deleteBlocks", projectId, blockIds),
     setSceneNodePositions: (projectId, positions) => electron_1.ipcRenderer.invoke("setSceneNodePositions", projectId, positions),
     saveProject: (projectId) => electron_1.ipcRenderer.invoke("saveProject", projectId),
     saveProjectAs: (projectId) => electron_1.ipcRenderer.invoke("saveProjectAs", projectId),
-    openDemoMode: (projectId) => electron_1.ipcRenderer.invoke("openDemoMode", projectId),
+    openDemoMode: (project) => electron_1.ipcRenderer.invoke("openDemoMode", project),
+    closeDemoMode: () => electron_1.ipcRenderer.invoke("closeDemoMode"),
     configureApp: (projectId) => electron_1.ipcRenderer.invoke("configureApp", projectId),
+    // --- Compiled / exploitation mode ---
+    compiledGetProject: () => electron_1.ipcRenderer.invoke("compiled:getProject"),
+    compiledGetScenarios: () => electron_1.ipcRenderer.invoke("compiled:getScenarios"),
+    compiledGetStartupScenarioIds: () => electron_1.ipcRenderer.invoke("compiled:getStartupScenarioIds"),
+    compiledGetWorkerStatuses: () => electron_1.ipcRenderer.invoke("compiled:getWorkerStatuses"),
+    compiledGetControlEventNames: () => electron_1.ipcRenderer.invoke("compiled:getControlEventNames"),
+    compiledGetDebugEventNames: () => electron_1.ipcRenderer.invoke("compiled:getDebugEventNames"),
+    compiledGetScenarioEventNames: () => electron_1.ipcRenderer.invoke("compiled:getScenarioEventNames"),
+    compiledIsAppRunning: () => electron_1.ipcRenderer.invoke("compiled:isAppRunning"),
+    compiledStartApp: () => electron_1.ipcRenderer.invoke("compiled:startApp"),
+    compiledStopApp: () => electron_1.ipcRenderer.invoke("compiled:stopApp"),
+    compiledStartScenario: (scenarioId) => electron_1.ipcRenderer.invoke("compiled:startScenario", scenarioId),
+    compiledEmitInteractionEvent: (blockId, type, value) => electron_1.ipcRenderer.invoke("compiled:emitInteractionEvent", blockId, type, value),
+    compiledSendUserData: (blockId, dataType, value) => electron_1.ipcRenderer.invoke("compiled:sendUserData", blockId, dataType, value),
+    compiledReconnectTcpClient: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectTcpClient", blockId),
+    compiledReconnectMqttClient: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectMqttClient", blockId),
+    compiledReconnectCom: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectCom", blockId),
+    compiledReconnectTcpServer: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectTcpServer", blockId),
+    compiledReconnectDatabase: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectDatabase", blockId),
+    compiledReconnectModbusTcp: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectModbusTcp", blockId),
+    compiledReconnectModbusRtu: (blockId) => electron_1.ipcRenderer.invoke("compiled:reconnectModbusRtu", blockId),
+    compiledUpdateTcpClientNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateTcpClientNetworkSettings", blockId, settings),
+    compiledUpdateMqttClientNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateMqttClientNetworkSettings", blockId, settings),
+    compiledUpdateComNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateComNetworkSettings", blockId, settings),
+    compiledUpdateDatabaseNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateDatabaseNetworkSettings", blockId, settings),
+    compiledUpdateModbusTcpNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateModbusTcpNetworkSettings", blockId, settings),
+    compiledUpdateModbusRtuNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateModbusRtuNetworkSettings", blockId, settings),
+    compiledUpdateTcpServerNetworkSettings: (blockId, settings) => electron_1.ipcRenderer.invoke("compiled:updateTcpServerNetworkSettings", blockId, settings),
+    onCompiledStatus: (callback) => subscribeCompiledChannel(COMPILED_IPC.STATUS, callback),
+    onCompiledDebug: (callback) => subscribeCompiledChannel(COMPILED_IPC.DEBUG, callback),
+    onCompiledControl: (callback) => subscribeCompiledChannel(COMPILED_IPC.CONTROL, callback),
+    onCompiledTcpServer: (callback) => subscribeCompiledChannel(COMPILED_IPC.TCP_SERVER, callback),
+    onCompiledTcpClient: (callback) => subscribeCompiledChannel(COMPILED_IPC.TCP_CLIENT, callback),
+    onCompiledMqttClient: (callback) => subscribeCompiledChannel(COMPILED_IPC.MQTT_CLIENT, callback),
+    onCompiledCom: (callback) => subscribeCompiledChannel(COMPILED_IPC.COM, callback),
+    onCompiledDatabase: (callback) => subscribeCompiledChannel(COMPILED_IPC.DATABASE, callback),
+    onCompiledHttpClient: (callback) => subscribeCompiledChannel(COMPILED_IPC.HTTP_CLIENT, callback),
+    onCompiledModbusTcp: (callback) => subscribeCompiledChannel(COMPILED_IPC.MODBUS_TCP, callback),
+    onCompiledModbusRtu: (callback) => subscribeCompiledChannel(COMPILED_IPC.MODBUS_RTU, callback),
+    onCompiledConverter: (callback) => subscribeCompiledChannel(COMPILED_IPC.CONVERTER, callback),
+    onCompiledIndicators: (callback) => subscribeCompiledChannel(COMPILED_IPC.INDICATORS, callback),
+    onCompiledGraphs: (callback) => subscribeCompiledChannel(COMPILED_IPC.GRAPHS, callback),
+    onCompiledMedia: (callback) => subscribeCompiledChannel(COMPILED_IPC.MEDIA, callback),
+    onCompiledInteraction: (callback) => subscribeCompiledChannel(COMPILED_IPC.INTERACTION, callback),
+    onCompiledScenario: (callback) => subscribeCompiledChannel(COMPILED_IPC.SCENARIO, callback),
 });
 //# sourceMappingURL=preload.js.map

@@ -1,0 +1,66 @@
+<div
+  #host
+  class="frame"
+  [class.frame_resizing]="resizing()"
+  [class.frame_custom]="isCustom()"
+  [style.width]="hostStyle().width"
+  [style.height]="hostStyle().height"
+  [style.max-width]="hostStyle().maxWidth"
+>
+  @if (isCustom()) {
+    <button
+      type="button"
+      class="reset"
+      paperButton
+      size="xs"
+      (click)="reset(); $event.stopPropagation()"
+    >
+      {{ resetLabel() }}
+    </button>
+  }
+
+  <div class="content">
+    <ng-content />
+  </div>
+
+  <div
+    class="handle handle_n"
+    [class.handle_active]="activeEdge() === 'n'"
+    (pointerdown)="onPointerDown($event, 'n')"
+  ></div>
+  <div
+    class="handle handle_s"
+    [class.handle_active]="activeEdge() === 's'"
+    (pointerdown)="onPointerDown($event, 's')"
+  ></div>
+  <div
+    class="handle handle_e"
+    [class.handle_active]="activeEdge() === 'e'"
+    (pointerdown)="onPointerDown($event, 'e')"
+  ></div>
+  <div
+    class="handle handle_w"
+    [class.handle_active]="activeEdge() === 'w'"
+    (pointerdown)="onPointerDown($event, 'w')"
+  ></div>
+  <div
+    class="handle handle_ne"
+    [class.handle_active]="activeEdge() === 'ne'"
+    (pointerdown)="onPointerDown($event, 'ne')"
+  ></div>
+  <div
+    class="handle handle_nw"
+    [class.handle_active]="activeEdge() === 'nw'"
+    (pointerdown)="onPointerDown($event, 'nw')"
+  ></div>
+  <div
+    class="handle handle_se"
+    [class.handle_active]="activeEdge() === 'se'"
+    (pointerdown)="onPointerDown($event, 'se')"
+  ></div>
+  <div
+    class="handle handle_sw"
+    [class.handle_active]="activeEdge() === 'sw'"
+    (pointerdown)="onPointerDown($event, 'sw')"
+  ></div>
+</div>

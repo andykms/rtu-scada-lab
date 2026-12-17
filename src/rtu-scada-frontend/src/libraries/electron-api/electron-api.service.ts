@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable, NgZone } from "@angular/core";
 import { from, Observable } from "rxjs";
 import type { IConverterBlock } from "../../../../electron/types/blocks/internal-blocks/converter/converter.type";
 import type { IGraphBlock } from "../../../../electron/types/blocks/internal-blocks/graphs/graphs.type";
@@ -14,12 +14,48 @@ import type { IMqttClientBlock } from "../../../../electron/types/blocks/network
 import type { ITcpClientBlock } from "../../../../electron/types/blocks/network-blocks/tcp-client/tcp-client.type";
 import type { ITcpServerBlock } from "../../../../electron/types/blocks/network-blocks/tcp-server/tcp-server.type";
 import type { IProjectFile } from "../../../../electron/types/project/project-file/project-file.type";
+import type { IControlServiceConfig } from "../../../../electron/types/services/control/control-service.type";
+import type { ILoggerServiceConfig } from "../../../../electron/types/services/logger/logger-service.type";
+import type { IScenario } from "../../../../electron/types/scanarios/scenario.type";
 import type { EAppMode } from "../../../../electron/types/settings/settings.app-mode.type";
+import type { ICompiledFrontendBridgePayload } from "../../../../electron/types/api/compiled-mode/compiled-frontend-bridge.type";
+import type {
+  IComNetworkSettings,
+  IModbusRtuNetworkSettings,
+  IModbusTcpNetworkSettings,
+  IMqttClientNetworkSettings,
+  ITcpClientNetworkSettings,
+  ITcpServerNetworkSettings,
+  TDatabaseNetworkSettings,
+} from "../../../../electron/types/api/compiled-mode/network-settings.type";
+import type { EDataTypes } from "../../../../electron/types/data-types/base-data-type.type";
+import type { EInteractionEventType } from "../../../../electron/types/events/frontend/internal/interaction-event.type";
+import type {
+  ICompiledControlEventNames,
+  ICompiledDebugEventNames,
+  ICompiledScenarioEventNames,
+  IWorkerStatusInfo,
+} from "../../types/electron/electron-api.type";
 
 @Injectable({
   providedIn: "root",
 })
 export class ElectronAPIService {
+  private readonly ngZone = inject(NgZone);
+
+  private fromCompiledChannel(
+    subscribe: (
+      callback: (payload: ICompiledFrontendBridgePayload) => void,
+    ) => () => void,
+  ): Observable<ICompiledFrontendBridgePayload> {
+    return new Observable((subscriber) => {
+      const unsubscribe = subscribe((payload) => {
+        this.ngZone.run(() => subscriber.next(payload));
+      });
+      return () => unsubscribe();
+    });
+  }
+
   getAppMode(): Observable<EAppMode> {
     return from(window.electronAPI.getAppMode());
   }
@@ -244,6 +280,31 @@ export class ElectronAPIService {
     );
   }
 
+  setLoggerService(
+    projectId: number,
+    data: ILoggerServiceConfig | null,
+  ): Observable<IProjectFile> {
+    return from(window.electronAPI.setLoggerService(projectId, data));
+  }
+
+  setControlService(
+    projectId: number,
+    data: IControlServiceConfig | null,
+  ): Observable<IProjectFile> {
+    return from(window.electronAPI.setControlService(projectId, data));
+  }
+
+  setScenario(projectId: number, data: IScenario): Observable<IProjectFile> {
+    return from(window.electronAPI.setScenario(projectId, data));
+  }
+
+  deleteScenario(
+    projectId: number,
+    scenarioId: number,
+  ): Observable<IProjectFile> {
+    return from(window.electronAPI.deleteScenario(projectId, scenarioId));
+  }
+
   connectBlocks(
     projectId: number,
     fromBlockId: number,
@@ -288,11 +349,290 @@ export class ElectronAPIService {
     return from(window.electronAPI.saveProjectAs(projectId));
   }
 
-  openDemoMode(projectId: number): Observable<void> {
-    return from(window.electronAPI.openDemoMode(projectId));
+  openDemoMode(project: IProjectFile): Observable<void> {
+    return from(window.electronAPI.openDemoMode(project));
+  }
+
+  closeDemoMode(): Observable<void> {
+    return from(window.electronAPI.closeDemoMode());
   }
 
   configureApp(projectId: number): Observable<void> {
     return from(window.electronAPI.configureApp(projectId));
+  }
+
+  compiledGetProject(): Observable<IProjectFile> {
+    return from(window.electronAPI.compiledGetProject());
+  }
+
+  compiledGetScenarios(): Observable<IScenario[]> {
+    return from(window.electronAPI.compiledGetScenarios());
+  }
+
+  compiledGetStartupScenarioIds(): Observable<number[]> {
+    return from(window.electronAPI.compiledGetStartupScenarioIds());
+  }
+
+  compiledGetWorkerStatuses(): Observable<IWorkerStatusInfo[]> {
+    return from(window.electronAPI.compiledGetWorkerStatuses());
+  }
+
+  compiledGetControlEventNames(): Observable<ICompiledControlEventNames> {
+    return from(window.electronAPI.compiledGetControlEventNames());
+  }
+
+  compiledGetDebugEventNames(): Observable<ICompiledDebugEventNames> {
+    return from(window.electronAPI.compiledGetDebugEventNames());
+  }
+
+  compiledGetScenarioEventNames(): Observable<ICompiledScenarioEventNames> {
+    return from(window.electronAPI.compiledGetScenarioEventNames());
+  }
+
+  compiledIsAppRunning(): Observable<boolean> {
+    return from(window.electronAPI.compiledIsAppRunning());
+  }
+
+  compiledStartApp(): Observable<void> {
+    return from(window.electronAPI.compiledStartApp());
+  }
+
+  compiledStopApp(): Observable<void> {
+    return from(window.electronAPI.compiledStopApp());
+  }
+
+  compiledStartScenario(scenarioId: number): Observable<void> {
+    return from(window.electronAPI.compiledStartScenario(scenarioId));
+  }
+
+  compiledEmitInteractionEvent(
+    blockId: number,
+    type: EInteractionEventType,
+    value: string,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledEmitInteractionEvent(blockId, type, value),
+    );
+  }
+
+  compiledSendUserData(
+    blockId: number,
+    dataType: EDataTypes,
+    value: unknown,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledSendUserData(blockId, dataType, value),
+    );
+  }
+
+  compiledReconnectTcpClient(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectTcpClient(blockId));
+  }
+
+  compiledReconnectMqttClient(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectMqttClient(blockId));
+  }
+
+  compiledReconnectCom(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectCom(blockId));
+  }
+
+  compiledReconnectTcpServer(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectTcpServer(blockId));
+  }
+
+  compiledReconnectDatabase(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectDatabase(blockId));
+  }
+
+  compiledReconnectModbusTcp(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectModbusTcp(blockId));
+  }
+
+  compiledReconnectModbusRtu(blockId: number): Observable<void> {
+    return from(window.electronAPI.compiledReconnectModbusRtu(blockId));
+  }
+
+  compiledUpdateTcpClientNetworkSettings(
+    blockId: number,
+    settings: ITcpClientNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateTcpClientNetworkSettings(
+        blockId,
+        settings,
+      ),
+    );
+  }
+
+  compiledUpdateMqttClientNetworkSettings(
+    blockId: number,
+    settings: IMqttClientNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateMqttClientNetworkSettings(
+        blockId,
+        settings,
+      ),
+    );
+  }
+
+  compiledUpdateComNetworkSettings(
+    blockId: number,
+    settings: IComNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateComNetworkSettings(blockId, settings),
+    );
+  }
+
+  compiledUpdateDatabaseNetworkSettings(
+    blockId: number,
+    settings: TDatabaseNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateDatabaseNetworkSettings(
+        blockId,
+        settings,
+      ),
+    );
+  }
+
+  compiledUpdateModbusTcpNetworkSettings(
+    blockId: number,
+    settings: IModbusTcpNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateModbusTcpNetworkSettings(
+        blockId,
+        settings,
+      ),
+    );
+  }
+
+  compiledUpdateModbusRtuNetworkSettings(
+    blockId: number,
+    settings: IModbusRtuNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateModbusRtuNetworkSettings(
+        blockId,
+        settings,
+      ),
+    );
+  }
+
+  compiledUpdateTcpServerNetworkSettings(
+    blockId: number,
+    settings: ITcpServerNetworkSettings,
+  ): Observable<void> {
+    return from(
+      window.electronAPI.compiledUpdateTcpServerNetworkSettings(
+        blockId,
+        settings,
+      ),
+    );
+  }
+
+  onCompiledStatus(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledStatus(cb),
+    );
+  }
+
+  onCompiledDebug(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledDebug(cb),
+    );
+  }
+
+  onCompiledControl(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledControl(cb),
+    );
+  }
+
+  onCompiledTcpServer(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledTcpServer(cb),
+    );
+  }
+
+  onCompiledTcpClient(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledTcpClient(cb),
+    );
+  }
+
+  onCompiledMqttClient(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledMqttClient(cb),
+    );
+  }
+
+  onCompiledCom(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledCom(cb),
+    );
+  }
+
+  onCompiledDatabase(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledDatabase(cb),
+    );
+  }
+
+  onCompiledHttpClient(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledHttpClient(cb),
+    );
+  }
+
+  onCompiledModbusTcp(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledModbusTcp(cb),
+    );
+  }
+
+  onCompiledModbusRtu(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledModbusRtu(cb),
+    );
+  }
+
+  onCompiledConverter(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledConverter(cb),
+    );
+  }
+
+  onCompiledIndicators(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledIndicators(cb),
+    );
+  }
+
+  onCompiledGraphs(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledGraphs(cb),
+    );
+  }
+
+  onCompiledMedia(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledMedia(cb),
+    );
+  }
+
+  onCompiledInteraction(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledInteraction(cb),
+    );
+  }
+
+  onCompiledScenario(): Observable<ICompiledFrontendBridgePayload> {
+    return this.fromCompiledChannel((cb) =>
+      window.electronAPI.onCompiledScenario(cb),
+    );
   }
 }

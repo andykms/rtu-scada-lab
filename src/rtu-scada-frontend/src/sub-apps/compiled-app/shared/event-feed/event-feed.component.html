@@ -1,0 +1,18 @@
+@if (events().length === 0) {
+  <p class="empty" paperText size="m">{{ emptyLabel() }}</p>
+} @else {
+  <ul class="feed">
+    @for (event of events(); track event.id) {
+      <li class="feed-item" [attr.data-severity]="event.severity">
+        <div class="feed-top">
+          <span class="time" paperText size="s">
+            {{ event.timestamp | date: 'HH:mm:ss' }}
+          </span>
+          <span class="severity" paperText size="s">{{ event.severity }}</span>
+        </div>
+        <p class="message" paperText size="m">{{ event.message }}</p>
+        <span class="event-name" paperText size="s">{{ event.eventName }}</span>
+      </li>
+    }
+  </ul>
+}

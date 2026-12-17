@@ -1,0 +1,15 @@
+@if (media(); as m) {
+  @if (m.mimeType?.startsWith('image/') && m.dataUrl) {
+    <img class="media" [src]="m.dataUrl" [alt]="m.fileName || 'media'" />
+  } @else if (m.mimeType?.startsWith('video/') && m.dataUrl) {
+    <video class="media" controls [src]="m.dataUrl"></video>
+  } @else if (m.mimeType?.startsWith('audio/') && m.dataUrl) {
+    <audio controls [src]="m.dataUrl"></audio>
+  } @else if (m.dataUrl) {
+    <a [href]="m.dataUrl" download paperText size="m">{{ m.fileName || 'file' }}</a>
+  } @else {
+    <p paperText size="m">{{ labels().compileNoEvents }}</p>
+  }
+} @else {
+  <p paperText size="m">{{ labels().compileNoEvents }}</p>
+}

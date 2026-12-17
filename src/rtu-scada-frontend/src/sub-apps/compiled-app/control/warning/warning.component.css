@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  inline-size: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--menu-background) 92%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #f1c40f 55%, transparent);
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+
+.card_compact {
+  max-inline-size: 340px;
+  min-inline-size: 300px;
+  flex-shrink: 0;
+  padding: 14px;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #f1c40f 28%, transparent);
+  white-space: nowrap;
+}
+
+time {
+  opacity: 0.7;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+h3,
+h4,
+p,
+ul {
+  margin: 0;
+}
+
+.id {
+  opacity: 0.6;
+  font-weight: 400;
+}
+
+.message {
+  opacity: 0.9;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid color-mix(in srgb, #f1c40f 22%, transparent);
+}
+
+.card_compact .details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.value {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-color) 6%, transparent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-block-size: 160px;
+  overflow: auto;
+}
+
+.card_compact .value {
+  max-block-size: 120px;
+}
+
+ul {
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 900px) {
+  .details {
+    grid-template-columns: 1fr;
+  }
+}

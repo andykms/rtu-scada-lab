@@ -1,0 +1,152 @@
+<h1 paperText size="l">{{ labels().interfaces }}</h1>
+
+<div class="filters">
+  <paper-textfield size="s">
+    <label paperLabel for="iface-search">{{ labels().compileFilterSearch }}</label>
+    <input paperInput id="iface-search" type="search" [formControl]="searchControl" />
+  </paper-textfield>
+
+  <paper-textfield size="s">
+    <paper-select-list
+      [formControl]="typeControl"
+      [variants]="typeVariants()"
+      [labelResolver]="resolveTypeLabel"
+    >
+      <label paperLabel>{{ labels().compileFilterInterfaceType }}</label>
+      <input paperInput readonly #inputList />
+    </paper-select-list>
+  </paper-textfield>
+</div>
+
+@if (interfaceWorkers().length === 0) {
+  <p paperText size="m">{{ labels().compileNoWorkers }}</p>
+} @else {
+  <div class="sections">
+    @if (indicatorWorkers().length > 0) {
+      <section class="section">
+        <h2 class="section-title" paperText size="m">{{ labels().indicators }}</h2>
+        <div class="grid grid_indicators">
+          @for (worker of indicatorWorkers(); track worker.blockId) {
+            <article class="card" paperCard size="m">
+              <header class="card-head">
+                <div>
+                  <h3 paperText size="m">{{ worker.blockName }}</h3>
+                  <p class="meta" paperText size="s">ID: {{ worker.blockId }}</p>
+                </div>
+                <span class="badge" [class]="statusClass(worker.status)" paperText size="s">
+                  {{ statusLabel(worker.status) }}
+                </span>
+              </header>
+              <div class="preview">
+                <compiled-indicators-panel
+                  [value]="latestValue(worker.blockId)"
+                  [previousValue]="previousValue(worker.blockId)"
+                ></compiled-indicators-panel>
+              </div>
+              <footer class="card-foot">
+                <button type="button" paperButton size="s" (click)="open(worker.blockId)">
+                  {{ labels().compileOpenWorker }}
+                </button>
+              </footer>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (graphWorkers().length > 0) {
+      <section class="section">
+        <h2 class="section-title" paperText size="m">{{ labels().graphs }}</h2>
+        <div class="grid grid_full">
+          @for (worker of graphWorkers(); track worker.blockId) {
+            <article class="card card_full" paperCard size="m">
+              <header class="card-head">
+                <div>
+                  <h3 paperText size="m">{{ worker.blockName }}</h3>
+                  <p class="meta" paperText size="s">ID: {{ worker.blockId }}</p>
+                </div>
+                <span class="badge" [class]="statusClass(worker.status)" paperText size="s">
+                  {{ statusLabel(worker.status) }}
+                </span>
+              </header>
+              <div class="preview preview_full">
+                <compiled-graphs-panel
+                  [title]="worker.blockName"
+                  [graphBlock]="graphBlock(worker.blockId)"
+                  [events]="blockEvents(worker.blockId)"
+                ></compiled-graphs-panel>
+              </div>
+              <footer class="card-foot">
+                <button type="button" paperButton size="s" (click)="open(worker.blockId)">
+                  {{ labels().compileOpenWorker }}
+                </button>
+              </footer>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (interactionWorkers().length > 0) {
+      <section class="section">
+        <h2 class="section-title" paperText size="m">{{ labels().interaction }}</h2>
+        <div class="grid grid_interaction">
+          @for (worker of interactionWorkers(); track worker.blockId) {
+            <article class="card" paperCard size="m">
+              <header class="card-head">
+                <div>
+                  <h3 paperText size="m">{{ worker.blockName }}</h3>
+                  <p class="meta" paperText size="s">ID: {{ worker.blockId }}</p>
+                </div>
+                <span class="badge" [class]="statusClass(worker.status)" paperText size="s">
+                  {{ statusLabel(worker.status) }}
+                </span>
+              </header>
+              <div class="preview preview_interaction">
+                @if (interactionBlock(worker.blockId); as ib) {
+                  <compiled-interaction-panel [block]="ib"></compiled-interaction-panel>
+                } @else {
+                  <span paperText size="s">{{ labels().compileInteractionNotConfigured }}</span>
+                }
+              </div>
+              <footer class="card-foot">
+                <button type="button" paperButton size="s" (click)="open(worker.blockId)">
+                  {{ labels().compileOpenWorker }}
+                </button>
+              </footer>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (mediaWorkers().length > 0) {
+      <section class="section">
+        <h2 class="section-title" paperText size="m">{{ labels().media }}</h2>
+        <div class="grid grid_full">
+          @for (worker of mediaWorkers(); track worker.blockId) {
+            <article class="card card_full" paperCard size="m">
+              <header class="card-head">
+                <div>
+                  <h3 paperText size="m">{{ worker.blockName }}</h3>
+                  <p class="meta" paperText size="s">ID: {{ worker.blockId }}</p>
+                </div>
+                <span class="badge" [class]="statusClass(worker.status)" paperText size="s">
+                  {{ statusLabel(worker.status) }}
+                </span>
+              </header>
+              <div class="preview preview_full">
+                <compiled-media-panel [media]="mediaPreview(worker.blockId)"></compiled-media-panel>
+              </div>
+              <footer class="card-foot">
+                <button type="button" paperButton size="s" (click)="open(worker.blockId)">
+                  {{ labels().compileOpenWorker }}
+                </button>
+              </footer>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

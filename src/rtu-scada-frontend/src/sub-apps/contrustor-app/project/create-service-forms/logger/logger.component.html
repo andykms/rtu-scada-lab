@@ -1,0 +1,161 @@
+<section class="service-form logger-form">
+  <form [formGroup]="form" (input)="onFormDomEvent()" (change)="onFormDomEvent()">
+    <div class="pipeline-card" paperCard>
+      <p class="section-title" paperText size="m">{{ labels().loggerGroupsTitle }}</p>
+      <div formGroupName="groups">
+        @for (key of groupKeys; track key) {
+          <div class="group-block" [formGroupName]="key">
+            <label class="flag-row" paperText size="s">
+              <input paperCheckbox size="m" type="checkbox" formControlName="enabled" />
+              {{ groupLabel(key) }} — {{ labels().loggerEnableGroup }}
+            </label>
+            @if (groupEnabled(key)) {
+              <div class="nested-options">
+                @if (isTcpServer(key)) {
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logOutgoingToClients" />
+                    {{ labels().loggerLogOutgoingClients }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logIncomingFromClients" />
+                    {{ labels().loggerLogIncomingClients }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logTypeErrors" />
+                    {{ labels().loggerLogTypeErrors }}
+                  </label>
+                } @else if (isHttp(key)) {
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logOutgoing" />
+                    {{ labels().loggerLogOutgoing }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logIncoming" />
+                    {{ labels().loggerLogIncoming }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logTypeErrors" />
+                    {{ labels().loggerLogTypeErrors }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logRequestErrors" />
+                    {{ labels().loggerLogRequestErrors }}
+                  </label>
+                } @else {
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logOutgoing" />
+                    {{ labels().loggerLogOutgoing }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logIncoming" />
+                    {{ labels().loggerLogIncoming }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logTypeErrors" />
+                    {{ labels().loggerLogTypeErrors }}
+                  </label>
+                  <label class="flag-row compact" paperText size="s">
+                    <input paperCheckbox size="m" type="checkbox" formControlName="logConnectionErrors" />
+                    {{ labels().loggerLogConnectionErrors }}
+                  </label>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <paper-diving-line />
+
+    <div class="pipeline-card" paperCard>
+      <p class="section-title" paperText size="m">{{ labels().loggerPrioritiesTitle }}</p>
+      <div class="priorities-list" formArrayName="priorities">
+        @for (ctrl of priorities.controls; track $index; let i = $index) {
+          <div class="priority-row" [formGroupName]="i">
+            <div class="domain-grid">
+              <paper-textfield size="s">
+                <paper-select-list
+                  formControlName="blockId"
+                  [variants]="blockIdVariants"
+                  [labelResolver]="resolveBlockLabel"
+                >
+                  <label paperLabel>{{ labels().controlSelectBlock }}</label>
+                  <input paperInput readonly #inputList />
+                </paper-select-list>
+              </paper-textfield>
+              <paper-textfield size="s">
+                <label paperLabel>{{ labels().loggerPriority }}</label>
+                <input paperInput type="number" formControlName="priority" />
+              </paper-textfield>
+            </div>
+            <button type="button" paperButton size="s" (click)="removePriority(i)">
+              {{ labels().removeBlock }}
+            </button>
+          </div>
+        }
+      </div>
+      <button type="button" paperButton size="s" (click)="addPriority()" [disabled]="!blockIdVariants.length">
+        {{ labels().loggerAddPriority }}
+      </button>
+    </div>
+
+    <paper-diving-line />
+
+    <div class="pipeline-card" paperCard>
+      <p class="section-title" paperText size="m">{{ labels().loggerDatabaseTitle }}</p>
+      <label class="flag-row" paperText size="s">
+        <input paperCheckbox size="m" type="checkbox" formControlName="enableDatabase" />
+        {{ labels().loggerEnableDatabase }}
+      </label>
+
+      @if (enableDatabase()) {
+        <paper-textfield size="m">
+          <paper-select-list
+            formControlName="databaseVariant"
+            [variants]="databaseVariants"
+            [labelResolver]="resolveDatabaseVariantLabel"
+          >
+            <label paperLabel>{{ labels().databaseVariant }}</label>
+            <input paperInput readonly #inputList />
+          </paper-select-list>
+        </paper-textfield>
+
+        @if (databaseVariant() === dbVariants.SQLITE) {
+          <paper-textfield size="m">
+            <label paperLabel>{{ labels().dbSqlitePath }}</label>
+            <input paperInput type="text" formControlName="databaseName" autocomplete="off" />
+          </paper-textfield>
+        } @else {
+          <div class="domain-grid">
+            <paper-textfield size="s">
+              <label paperLabel>{{ labels().host }}</label>
+              <input paperInput type="text" formControlName="host" autocomplete="off" />
+            </paper-textfield>
+            <paper-textfield size="s">
+              <label paperLabel>{{ labels().port }}</label>
+              <input paperInput type="number" formControlName="port" />
+            </paper-textfield>
+            <paper-textfield size="s">
+              <label paperLabel>{{ labels().dbUsername }}</label>
+              <input paperInput type="text" formControlName="username" autocomplete="off" />
+            </paper-textfield>
+            <paper-textfield size="s">
+              <label paperLabel>{{ labels().dbPassword }}</label>
+              <input paperInput type="password" formControlName="password" autocomplete="off" />
+            </paper-textfield>
+          </div>
+          <paper-textfield size="m">
+            <label paperLabel>{{ labels().dbName }}</label>
+            <input paperInput type="text" formControlName="databaseName" autocomplete="off" />
+          </paper-textfield>
+        }
+
+        <paper-textfield size="m">
+          <label paperLabel>{{ labels().loggerTableName }}</label>
+          <input paperInput type="text" formControlName="table" autocomplete="off" />
+        </paper-textfield>
+      }
+    </div>
+  </form>
+</section>

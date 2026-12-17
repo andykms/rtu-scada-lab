@@ -1,11 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal, Type } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { Observable, switchMap } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, Type } from '@angular/core';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { Observable, filter, switchMap } from 'rxjs';
 import { PaperCard } from '../../../paper-ui/layout/card/card.directive';
 import { PaperText } from '../../../paper-ui/base/text/text.directive';
+import { PaperButton } from '../../../paper-ui/base';
 import { ConstructorAppProjectBarComponent } from './bar/bar.component';
 import { LanguageProvider } from '../../../libraries/language/language.directive';
-import { DialogService } from '../../../libraries/dialog';
+import {
+  ConfirmDialogComponent,
+  DialogService,
+  type IConfirmDialogData,
+} from '../../../libraries/dialog';
 import { ProjectService } from '../../../libraries/project/project.service';
 import type { IProjectFile } from '../../../../../electron/types/project/project-file/project-file.type';
 import type { ITcpServerBlock } from '../../../../../electron/types/blocks/network-blocks/tcp-server/tcp-server.type';
@@ -21,6 +26,9 @@ import type { IGraphBlock } from '../../../../../electron/types/blocks/internal-
 import type { IIndicatorsBlock } from '../../../../../electron/types/blocks/internal-blocks/indicators/indicators.type';
 import type { IMediaBlock } from '../../../../../electron/types/blocks/internal-blocks/media/media.type';
 import type { IInteractionBlock } from '../../../../../electron/types/blocks/internal-blocks/interaction/interaction.type';
+import type { ILoggerServiceConfig } from '../../../../../electron/types/services/logger/logger-service.type';
+import type { IControlServiceConfig } from '../../../../../electron/types/services/control/control-service.type';
+import type { IScenario } from '../../../../../electron/types/scanarios/scenario.type';
 import {
   ICreateBlockDialogData,
   ICreateBlockFormResult,
@@ -29,6 +37,14 @@ import {
   ICreateIndicatorsFormResult,
   ICreateMediaFormResult,
 } from './create-block-forms/shared/create-block-dialog.model';
+import {
+  ICreateServiceDialogData,
+  ICreateServiceFormResult,
+} from './create-service-forms/shared/create-service-dialog.model';
+import {
+  ICreateScenarioDialogData,
+  ICreateScenarioFormResult,
+} from './create-scenario-forms/shared/create-scenario-dialog.model';
 import { TcpServerComponent } from './create-block-forms/tcp-server/tcp-server.component';
 import { TcpClientComponent } from './create-block-forms/tcp-client/tcp-client.component';
 import { MqttClientComponent } from './create-block-forms/mqtt-client/mqtt-client.component';
@@ -42,23 +58,30 @@ import { GraphsComponent } from './create-block-forms/graphs/graphs.component';
 import { IndicatorsComponent } from './create-block-forms/indicators/indicators.component';
 import { MediaComponent } from './create-block-forms/media/media.component';
 import { InteractionComponent } from './create-block-forms/interaction/interaction.component';
+import { LoggerServiceFormComponent } from './create-service-forms/logger/logger.component';
+import { ControlServiceFormComponent } from './create-service-forms/control/control.component';
+import { ScenarioFormComponent } from './create-scenario-forms/scenario/scenario.component';
 import { ConstructorAppSceneComponent } from './scene/scene.component';
 import type { ISceneNode } from './scene/scene.models';
 import { PaperDivingLine } from "../../../paper-ui/layout/diving-line/diving-line.component";
 import { PaperIcon } from '../../../paper-ui/icons/icon.component';
+
+type TSidebarTab = 'blocks' | 'services' | 'scenarios';
 
 @Component({
   selector: 'constructor-app-project',
   templateUrl: './project.component.html',
   styleUrls: ['./project.component.css'],
   imports: [
+    RouterOutlet,
     PaperCard,
     PaperText,
     PaperIcon,
+    PaperButton,
     ConstructorAppProjectBarComponent,
     ConstructorAppSceneComponent,
-    PaperDivingLine
-],
+    PaperDivingLine,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectComponent extends LanguageProvider implements OnInit {
@@ -74,6 +97,22 @@ export class ProjectComponent extends LanguageProvider implements OnInit {
   }
 
   readonly openedList = signal(true);
+  readonly sidebarTab = signal<TSidebarTab>('blocks');
+
+  readonly loggerConfigured = computed(
+    () => this.projectService.projectFile()?.projectData.services?.logger != null,
+  );
+  readonly controlConfigured = computed(
+    () => this.projectService.projectFile()?.projectData.services?.control != null,
+  );
+  readonly scenarios = computed(
+    () => this.projectService.projectFile()?.projectData.scenarios ?? [],
+  );
+
+  protected selectSidebarTab(tab: TSidebarTab): void {
+    this.sidebarTab.set(tab);
+    this.openedList.set(true);
+  }
 
   readonly openTcpServerDialog = () =>
     this.openCreateBlockDialog<ITcpServerBlock>(
@@ -238,6 +277,92 @@ export class ProjectComponent extends LanguageProvider implements OnInit {
           result.outputBlocks,
         ),
     );
+
+  readonly openLoggerServiceDialog = () => {
+    this.dialogService
+      .open<
+        ICreateServiceFormResult<ILoggerServiceConfig>,
+        ICreateServiceDialogData<ILoggerServiceConfig>
+      >(LoggerServiceFormComponent, {
+        label: this.labels().loggerService,
+        size: 'l',
+        data: {
+          isEdit: this.loggerConfigured(),
+          initialConfig: this.projectService.getLoggerService(),
+        },
+        mainActionLabel: this.labels().save,
+        secondaryActionLabel: this.labels().cancel,
+      })
+      .pipe(switchMap((result) => this.projectService.setLoggerService(result.config)))
+      .subscribe();
+  };
+
+  readonly openControlServiceDialog = () => {
+    this.dialogService
+      .open<
+        ICreateServiceFormResult<IControlServiceConfig>,
+        ICreateServiceDialogData<IControlServiceConfig>
+      >(ControlServiceFormComponent, {
+        label: this.labels().controlService,
+        size: 'l',
+        data: {
+          isEdit: this.controlConfigured(),
+          initialConfig: this.projectService.getControlService(),
+        },
+        mainActionLabel: this.labels().save,
+        secondaryActionLabel: this.labels().cancel,
+      })
+      .pipe(switchMap((result) => this.projectService.setControlService(result.config)))
+      .subscribe();
+  };
+
+  readonly openCreateScenarioDialog = () => {
+    const scenarioId = this.projectService.nextScenarioId();
+    this.dialogService
+      .open<ICreateScenarioFormResult, ICreateScenarioDialogData>(ScenarioFormComponent, {
+        label: this.labels().createScenario,
+        size: 'l',
+        data: { scenarioId, isEdit: false },
+        mainActionLabel: this.labels().save,
+        secondaryActionLabel: this.labels().cancel,
+      })
+      .pipe(switchMap((result) => this.projectService.setScenario(result.scenario)))
+      .subscribe();
+  };
+
+  readonly openEditScenarioDialog = (scenario: IScenario) => {
+    this.dialogService
+      .open<ICreateScenarioFormResult, ICreateScenarioDialogData>(ScenarioFormComponent, {
+        label: this.labels().scenarios,
+        size: 'l',
+        data: {
+          scenarioId: scenario.scenarioId,
+          isEdit: true,
+          initialScenario: scenario,
+        },
+        mainActionLabel: this.labels().save,
+        secondaryActionLabel: this.labels().cancel,
+      })
+      .pipe(switchMap((result) => this.projectService.setScenario(result.scenario)))
+      .subscribe();
+  };
+
+  readonly deleteScenario = (scenarioId: number) => {
+    this.dialogService
+      .open<boolean, IConfirmDialogData>(ConfirmDialogComponent, {
+        label: this.labels().delete,
+        data: {
+          message: this.labels().confirmDeleteScenario,
+        },
+        mainActionLabel: this.labels().delete,
+        secondaryActionLabel: this.labels().cancel,
+      })
+      .pipe(
+        filter((ok) => !!ok),
+        switchMap(() => this.projectService.deleteScenario(scenarioId)),
+      )
+      .subscribe();
+  };
 
   openEditBlock(node: ISceneNode): void {
     const labels = this.labels() as Record<string, string>;

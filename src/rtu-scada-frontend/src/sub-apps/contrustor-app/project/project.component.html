@@ -1,14 +1,52 @@
 <constructor-app-project-bar></constructor-app-project-bar>
+<router-outlet />
 <section class="project-page">
   <aside [class]="`blocks-sidebar ${!openedList() ? 'blocks-sidebar_hide' : ''}`">
     <div class="blocks-list">
       <div class="block-list-heading">
-        <paper-icon icon="block" size="l"></paper-icon>
+        <div class="heading-tabs">
+          <button
+            type="button"
+            class="heading-tab"
+            [class.heading-tab_active]="sidebarTab() === 'blocks'"
+            (click)="selectSidebarTab('blocks')"
+            [attr.aria-label]="labels().blocks"
+          >
+            <paper-icon icon="block" size="l" [primary]="sidebarTab() === 'blocks'"></paper-icon>
+          </button>
+          <button
+            type="button"
+            class="heading-tab"
+            [class.heading-tab_active]="sidebarTab() === 'services'"
+            (click)="selectSidebarTab('services')"
+            [attr.aria-label]="labels().services"
+          >
+            <paper-icon
+              icon="service"
+              size="l"
+              [primary]="sidebarTab() === 'services'"
+            ></paper-icon>
+          </button>
+          <button
+            type="button"
+            class="heading-tab"
+            [class.heading-tab_active]="sidebarTab() === 'scenarios'"
+            (click)="selectSidebarTab('scenarios')"
+            [attr.aria-label]="labels().scenarios"
+          >
+            <paper-icon
+              icon="scenario"
+              size="l"
+              [primary]="sidebarTab() === 'scenarios'"
+            ></paper-icon>
+          </button>
+        </div>
         <button class="toggle-list" (click)="openedList.set(!openedList())">
-          <span paperText size="m">{{openedList() ? labels().hide : labels().show }}</span>
+          <span paperText size="m">{{ openedList() ? labels().hide : labels().show }}</span>
         </button>
       </div>
-      @if (openedList()) {
+
+      @if (openedList() && sidebarTab() === 'blocks') {
         <h2 paperText size="s" class="group-heading">{{ labels().networkBlocks }}</h2>
         <div class="blocks-group">
           <div
@@ -18,8 +56,11 @@
             class="block-card"
             (click)="openTcpServerDialog()"
           >
-            <span>{{ labels().tcpServer }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="server" [primary]="false"></paper-icon>
+              <span>{{ labels().tcpServer }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -28,8 +69,11 @@
             class="block-card"
             (click)="openTcpClientDialog()"
           >
-            <span>{{ labels().tcpClient }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="client" [primary]="false"></paper-icon>
+              <span>{{ labels().tcpClient }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -38,8 +82,11 @@
             class="block-card"
             (click)="openMqttClientDialog()"
           >
-            <span>{{ labels().mqttClient }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="letter" [primary]="false"></paper-icon>
+              <span>{{ labels().mqttClient }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -48,8 +95,11 @@
             class="block-card"
             (click)="openHttpClientDialog()"
           >
-            <span>{{ labels().httpClient }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="http-client" [primary]="false"></paper-icon>
+              <span>{{ labels().httpClient }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -58,8 +108,11 @@
             class="block-card"
             (click)="openModbusRtuDialog()"
           >
-            <span>{{ labels().modbusRtu }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="rs-485" [primary]="false"></paper-icon>
+              <span>{{ labels().modbusRtu }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -68,12 +121,18 @@
             class="block-card"
             (click)="openModbusTcpDialog()"
           >
-            <span>{{ labels().modbusTcp }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="ethernet" [primary]="false"></paper-icon>
+              <span>{{ labels().modbusTcp }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div paperCard size="m" [pointer]="true" class="block-card" (click)="openComDialog()">
-            <span>{{ labels().comPort }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="port" [primary]="false"></paper-icon>
+              <span>{{ labels().comPort }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -82,8 +141,11 @@
             class="block-card"
             (click)="openDatabaseDialog()"
           >
-            <span>{{ labels().database }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon icon="database" [primary]="false"></paper-icon>
+              <span>{{ labels().database }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
         </div>
         <paper-diving-line></paper-diving-line>
@@ -96,12 +158,18 @@
             class="block-card"
             (click)="openConverterDialog()"
           >
-            <span>{{ labels().converter }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon [primary]="false" icon="convert"></paper-icon>
+              <span>{{ labels().converter }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div paperCard size="m" [pointer]="true" class="block-card" (click)="openGraphsDialog()">
-            <span>{{ labels().graphs }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon [primary]="false" icon="graph"></paper-icon>
+              <span>{{ labels().graphs }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -110,12 +178,18 @@
             class="block-card"
             (click)="openIndicatorsDialog()"
           >
-            <span>{{ labels().indicators }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon [primary]="false" icon="indicators"></paper-icon>
+              <span>{{ labels().indicators }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div paperCard size="m" [pointer]="true" class="block-card" (click)="openMediaDialog()">
-            <span>{{ labels().media }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon [primary]="false" icon="media"></paper-icon>
+              <span>{{ labels().media }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
           <div
             paperCard
@@ -124,9 +198,82 @@
             class="block-card"
             (click)="openInteractionDialog()"
           >
-            <span>{{ labels().interaction }}</span
-            ><span class="add-icon">+</span>
+            <div class="grouped-icon">
+              <paper-icon [primary]="false" icon="interaction"></paper-icon>
+              <span>{{ labels().interaction }}</span>
+            </div>
+            <span class="add-icon">+</span>
           </div>
+        </div>
+      }
+
+      @if (openedList() && sidebarTab() === 'services') {
+        <h2 paperText size="s" class="group-heading">{{ labels().services }}</h2>
+        <div class="blocks-group">
+          <div
+            paperCard
+            size="m"
+            [pointer]="true"
+            class="block-card service-card"
+            (click)="openLoggerServiceDialog()"
+          >
+            <span>{{ labels().loggerService }}</span>
+            <span
+              class="service-status"
+              [class.service-status_set]="loggerConfigured()"
+              [class.service-status_unset]="!loggerConfigured()"
+            >
+              {{ loggerConfigured() ? labels().configured : labels().notConfigured }}
+            </span>
+          </div>
+          <div
+            paperCard
+            size="m"
+            [pointer]="true"
+            class="block-card service-card"
+            (click)="openControlServiceDialog()"
+          >
+            <span>{{ labels().controlService }}</span>
+            <span
+              class="service-status"
+              [class.service-status_set]="controlConfigured()"
+              [class.service-status_unset]="!controlConfigured()"
+            >
+              {{ controlConfigured() ? labels().configured : labels().notConfigured }}
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (openedList() && sidebarTab() === 'scenarios') {
+        <div class="scenarios-toolbar">
+          <button type="button" paperButton size="s" (click)="openCreateScenarioDialog()">
+            {{ labels().createScenario }}
+          </button>
+        </div>
+        <h2 paperText size="s" class="group-heading">{{ labels().scenarios }}</h2>
+        <div class="scenarios-list">
+          @for (scenario of scenarios(); track scenario.scenarioId) {
+            <div paperCard size="m" class="block-card scenario-card">
+              <button
+                type="button"
+                class="scenario-name-btn"
+                (click)="openEditScenarioDialog(scenario)"
+              >
+                <span>{{ scenario.scenarioName }}</span>
+              </button>
+              <button
+                type="button"
+                class="scenario-delete-btn"
+                (click)="deleteScenario(scenario.scenarioId); $event.stopPropagation()"
+                [attr.aria-label]="labels().delete"
+              >
+                <paper-icon icon="delete" size="s" [primary]="true"></paper-icon>
+              </button>
+            </div>
+          } @empty {
+            <p class="hint" paperText size="s">{{ labels().notConfigured }}</p>
+          }
         </div>
       }
     </div>

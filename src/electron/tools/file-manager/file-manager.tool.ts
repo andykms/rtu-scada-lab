@@ -252,6 +252,42 @@ export class FileManager {
       }
     }
 
+    if (projectData.services == null) {
+      projectData.services = { logger: null, control: null };
+    } else if (!this.isObject(projectData.services)) {
+      throw new AppError(
+        "Файл проекта не валиден. projectData.services должен быть объектом",
+        EAppErrorCodes.AppRuntime,
+      );
+    } else {
+      const services = projectData.services as Record<string, unknown>;
+      if (!("logger" in services)) {
+        services.logger = null;
+      } else if (services.logger != null && !this.isObject(services.logger)) {
+        throw new AppError(
+          "Файл проекта не валиден. services.logger должен быть объектом или null",
+          EAppErrorCodes.AppRuntime,
+        );
+      }
+      if (!("control" in services)) {
+        services.control = null;
+      } else if (services.control != null && !this.isObject(services.control)) {
+        throw new AppError(
+          "Файл проекта не валиден. services.control должен быть объектом или null",
+          EAppErrorCodes.AppRuntime,
+        );
+      }
+    }
+
+    if (projectData.scenarios == null) {
+      projectData.scenarios = [];
+    } else if (!Array.isArray(projectData.scenarios)) {
+      throw new AppError(
+        "Файл проекта не валиден. projectData.scenarios должен быть массивом",
+        EAppErrorCodes.AppRuntime,
+      );
+    }
+
     const project = data as unknown as IProjectFile;
     project.path = filePath;
     return project;

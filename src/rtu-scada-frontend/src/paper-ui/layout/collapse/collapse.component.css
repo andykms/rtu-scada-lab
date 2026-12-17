@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.collapse {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.collapse__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  inline-size: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  background: var(--glass);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.collapse__toggle:hover {
+  border-color: var(--primary-color);
+}
+
+.collapse__toggle:active {
+  transform: scale(0.99);
+}
+
+.collapse__icon {
+  flex-shrink: 0;
+}
+
+.collapse__body {
+  animation: fadeIn 0.35s var(--fade-cubic-bezier);
+}

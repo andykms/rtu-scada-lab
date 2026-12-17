@@ -1,0 +1,168 @@
+@if (interactionType() == null) {
+<p paperText size="m">{{ labels().compileInteractionNotConfigured }}</p>
+} @else {
+<div class="interaction">
+  @switch (interactionType()) {
+  @case (EInteractionTypes.BUTTON) {
+  @if (block().buttonConfig; as cfg) {
+  <button type="button" paperButton size="l" (click)="onButtonClick()">
+    {{ cfg.buttonLabel || labels().interactionButtonLabel }}
+  </button>
+  }
+  }
+
+  @case (EInteractionTypes.INPUT_TEXT) {
+  @if (block().inputTextConfig; as cfg) {
+  <paper-textfield size="m">
+    <label paperLabel for="interaction-text">
+      {{ cfg.fieldLabel || labels().interactionFieldLabel }}
+    </label>
+    <input paperInput id="interaction-text" type="text" [ngModel]="inputText()"
+      (ngModelChange)="inputText.set($event); validationError.set(null)" (keyup.enter)="onSendText()" />
+  </paper-textfield>
+  <button type="button" paperButton size="m" (click)="onSendText()">
+    {{ labels().compileSend }}
+  </button>
+  }
+  }
+
+  @case (EInteractionTypes.INPUT_NUMBER) {
+  @if (block().inputNumberConfig; as cfg) {
+  <div class="input-number">
+    <div class="input-number-inner">
+      <paper-textfield size="m">
+        <label paperLabel for="interaction-number">
+          {{ cfg.fieldLabel || labels().interactionFieldLabel }}
+          @if (cfg.unit) {
+          <span>({{ cfg.unit }})</span>
+          }
+        </label>
+        <input paperInput id="interaction-number" type="number" [attr.min]="cfg.validation?.min ?? null"
+          [attr.max]="cfg.validation?.max ?? null" [ngModel]="inputNumber()"
+          (ngModelChange)="onNumberModelChange($event)" (keyup.enter)="onSendNumber()" />
+      </paper-textfield>
+      <button type="button" paperButton size="m" [disabled]="busy()" (click)="onSendNumber()">
+        {{ labels().compileSend }}
+      </button>
+    </div>
+    @if (cfg.validation?.min != null || cfg.validation?.max != null) {
+    <span class="hint" paperText size="s">
+      @if (cfg.validation?.min != null) {
+      {{ labels().interactionMin }}: {{ cfg.validation?.min }}
+      }
+      @if (cfg.validation?.min != null && cfg.validation?.max != null) {
+      ·
+      }
+      @if (cfg.validation?.max != null) {
+      {{ labels().interactionMax }}: {{ cfg.validation?.max }}
+      }
+    </span>
+    }
+  </div>
+  }
+  }
+
+  @case (EInteractionTypes.TOGGLE_BUTTON) {
+  @if (block().toggleConfig; as cfg) {
+  <label class="toggle-row" paperText size="m">
+    <paper-switch [checked]="toggleOn()" (checkedChange)="onToggle($event)"></paper-switch>
+    {{ cfg.toggleLabel || labels().interactionToggleLabel }}
+  </label>
+  }
+  }
+
+  @case (EInteractionTypes.GROUP_SWITCH) {
+  @if (block().groupSwitchConfig; as cfg) {
+  <paper-textfield size="m">
+    <paper-select-list [formControl]="groupPositionControl" [variants]="cfg.positions"
+      [labelResolver]="resolveGroupLabel">
+      <label paperLabel>
+        {{ cfg.switchLabel || labels().interactionTypeGroupSwitch }}
+      </label>
+      <input paperInput readonly #inputList />
+    </paper-select-list>
+  </paper-textfield>
+  <button type="button" paperButton size="m" (click)="onGroupSend()">
+    {{ labels().compileSend }}
+  </button>
+  }
+  }
+
+  @case (EInteractionTypes.COORDINATE_PLANE) {
+  @if (block().coordinatePlaneConfig; as plane) {
+  <div class="plane-head" paperText size="m">{{ plane.planeName }}</div>
+  <paper-coordinate-plane
+    [xMin]="plane.xMin"
+    [xMax]="plane.xMax"
+    [yMin]="plane.yMin"
+    [yMax]="plane.yMax"
+    [pointX]="planePoint()?.x ?? null"
+    [pointY]="planePoint()?.y ?? null"
+    [resetLabel]="labels().compileReset"
+    [resetZoomLabel]="labels().compileResetZoom"
+    (positionChange)="onPlane($event)"
+  ></paper-coordinate-plane>
+  <div class="plane-inputs">
+    <paper-textfield size="m">
+      <label paperLabel for="interaction-plane-x">
+        {{ plane.xAxisName || labels().interactionXAxis }}
+      </label>
+      <input
+        paperInput
+        id="interaction-plane-x"
+        type="number"
+        [attr.min]="plane.xMin"
+        [attr.max]="plane.xMax"
+        [ngModel]="planeInputX()"
+        (ngModelChange)="onPlaneInputX($event)"
+        (keyup.enter)="onPlaneSend()"
+      />
+    </paper-textfield>
+    <paper-textfield size="m">
+      <label paperLabel for="interaction-plane-y">
+        {{ plane.yAxisName || labels().interactionYAxis }}
+      </label>
+      <input
+        paperInput
+        id="interaction-plane-y"
+        type="number"
+        [attr.min]="plane.yMin"
+        [attr.max]="plane.yMax"
+        [ngModel]="planeInputY()"
+        (ngModelChange)="onPlaneInputY($event)"
+        (keyup.enter)="onPlaneSend()"
+      />
+    </paper-textfield>
+    <button type="button" paperButton size="m" [disabled]="busy()" (click)="onPlaneSend()">
+      {{ labels().compileSend }}
+    </button>
+  </div>
+  }
+  }
+
+  @case (EInteractionTypes.SLIDER) {
+  @if (block().sliderConfig; as cfg) {
+  <label class="slider-row" paperText size="m">
+    {{ cfg.sliderLabel || labels().interactionSliderLabel }}
+    @if (cfg.unit) {
+    <span>({{ cfg.unit }})</span>
+    }
+  </label>
+  <input class="slider" type="range" [min]="cfg.min" [max]="cfg.max" [step]="cfg.step" [ngModel]="sliderValue()"
+    (ngModelChange)="onSliderChange($event)" />
+  <span paperText size="s">{{ sliderValue() }}</span>
+  <button type="button" paperButton size="m" (click)="onSliderSend()">
+    {{ labels().compileSend }}
+  </button>
+  }
+  }
+  }
+
+  @if (validationError()) {
+  <p class="error" paperText size="s">{{ validationError() }}</p>
+  }
+  @if (statusMessage()) {
+  <p class="ok" paperText size="s">{{ statusMessage() }}</p>
+  }
+</div>
+}

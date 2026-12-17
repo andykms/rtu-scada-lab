@@ -1,0 +1,6 @@
+.media {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 420px;
+  border-radius: 10px;
+}
