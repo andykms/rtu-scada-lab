@@ -13,7 +13,15 @@
     "electron:prod": "npm run build --prefix src/rtu-scada-frontend -- --configuration production --base-href ./ && npm run build:electron && electron-builder",
     "test:create-sqlite": "node test/create-sqlite.js",
     "test:read-sqlite": "node test/read-sqlite.js",
-    "test:predict-server": "node test/predict-temperature-server.js"
+    "test:predict-server": "node test/predict-temperature-server.js",
+    "test:unit": "npm run build:electron && jest --selectProjects unit --runInBand",
+    "test:integration": "npm run build:electron && jest --selectProjects integration --runInBand",
+    "test:integration:mysql": "npm run build:electron && jest --selectProjects mysql --runInBand",
+    "test:coverage": "npm run build:electron && jest --selectProjects unit integration --coverage --runInBand --coverageDirectory=test/reports/coverage",
+    "test": "npm run build:electron && jest --selectProjects unit integration --runInBand",
+    "test:unit:report": "npm run build:electron && jest --selectProjects unit --runInBand --json --outputFile=test/reports/unit-results.json",
+    "test:integration:report": "npm run build:electron && jest --selectProjects integration --runInBand --json --outputFile=test/reports/integration-results.json",
+    "test:mysql:report": "npm run build:electron && jest --selectProjects mysql --runInBand --json --outputFile=test/reports/mysql-results.json"
   },
   "build": {
     "appId": "com.rtuscada.lab",
@@ -64,6 +72,7 @@
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
     "@types/express": "^5.0.6",
+    "@types/jest": "^29.5.14",
     "@types/node": "^26.6.2",
     "@types/pg": "8.23.1",
     "concurrently": "^9.1.0",
@@ -71,6 +80,7 @@
     "electron": "^43.4.0",
     "electron-builder": "^25.1.8",
     "express": "^5.3.0",
+    "jest": "^29.7.0",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2",

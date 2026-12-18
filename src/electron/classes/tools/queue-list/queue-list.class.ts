@@ -30,6 +30,7 @@ export class QueueList<T> implements IQueueList<T> {
     } else if(this.tail) {
       this.tail.next = newNode;
       newNode.prev = this.tail;
+      this.tail = newNode;
     }
   }
 
@@ -39,6 +40,8 @@ export class QueueList<T> implements IQueueList<T> {
       const newHead = this.head.next;
       if(newHead) {
         newHead.destroyPrevEdge();
+      } else {
+        this.tail = null;
       }
       this.head = newHead;
       deletedNode.destroyEdges();

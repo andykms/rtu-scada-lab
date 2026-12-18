@@ -1,3 +1,8 @@
 node_modules
 dist
 diagrams
+test/reports/coverage
+test/reports/*-results.json
+.env
+.env.local
+test/.env.mysql
